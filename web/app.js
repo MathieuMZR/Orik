@@ -144,7 +144,7 @@
       <div id="map" role="region" aria-label="Carte des établissements"></div>
       <div class="col" id="schools">${st.center ? (list.length ? list.map((e, n) => `<button class="school" data-a="school" data-n="${n}" aria-pressed="${st.school === n}"><b>${esc(e.nom)}</b><span>${esc(e.formation || FORM[key].nom)} · ${esc(e.statut)} · ${esc(e.ville)} · ${e.d.toFixed(1)} km</span><span style="font-weight:600;color:#17162B">${e.cout == null ? 'Coût à demander à l’établissement' : eur(e.cout)}</span></button>`).join('') : '<p class="muted">Aucun établissement trouvé pour cette formation autour de ce lieu.</p>') : '<p class="muted">Indique ta ville ou utilise ta position pour voir les écoles les plus proches.</p>'}</div>
       <a class="linkbtn" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(FORM[key].court + ' ' + (st.ville || 'France'))}" target="_blank" rel="noopener">Chercher aussi sur OpenStreetMap ↗</a>
-      <p class="small">${dataInfo.source ? 'Source : ' + esc(dataInfo.source) : ''} Fond de carte © contributeurs OpenStreetMap, © CARTO.</p>
+      <p class="small">${dataInfo.source ? 'Source : ' + esc(dataInfo.source) : ''} Fond de carte © Esri.</p>
     </section>`;
   }
   function drawMap() {
@@ -154,7 +154,7 @@
     const { list } = nearby();
     const c = st.center || { lat: 46.6, lon: 2.4 };
     map = L.map(el).setView([c.lat, c.lon], st.center ? 11 : 5);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 19, attribution: '© OpenStreetMap © CARTO' }).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles © Esri' }).addTo(map);
     const pts = [];
     if (st.center) { L.circleMarker([c.lat, c.lon], { radius: 8, color: '#17162B', fillColor: '#17162B', fillOpacity: 1 }).addTo(map).bindTooltip('Toi'); pts.push([c.lat, c.lon]); }
     list.forEach((e, n) => {
