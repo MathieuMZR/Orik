@@ -140,13 +140,11 @@
     if (reduced) return;
     const box = document.getElementById('waves');
     if (!box) return;
-    [['34%', 0], ['18%', 180]].forEach((w) => {
-      const el = document.createElement('div');
-      el.className = 'wave';
-      el.style.cssText = 'background:color-mix(in srgb,' + color + ' ' + w[0] + ',transparent);animation-delay:' + w[1] + 'ms';
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 2400);
-    });
+    const el = document.createElement('div');
+    el.className = 'wave';
+    el.style.setProperty('--wc', color);
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 2200);
   }
   function countUp() {
     document.querySelectorAll('[data-count]').forEach((el) => {
