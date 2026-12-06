@@ -624,4 +624,427 @@ const QSL = [
   { f: "lead", g: "crea", t: "L'idée de monter ma propre activité me tente." },
   { f: "orga", g: "lead", t: "Gérer un budget ou un planning, ça ne me dérange pas." }
 ];
-window.APPFUTUR = { FAM, ORDER, LEVELS, QS, QSL, FORM, METIERS };
+const PCATS = [{"id": "sport", "nom": "Sport et mouvement"}, {"id": "art", "nom": "Création et art"}, {"id": "num", "nom": "Numérique et jeux"}, {"id": "nature", "nom": "Nature et animaux"}, {"id": "social", "nom": "Aider et s’engager"}, {"id": "vie", "nom": "Vie pratique et business"}];
+const PASSIONS = [
+ {
+  "cat": "sport",
+  "id": "sport_equipe",
+  "nom": "Sport d’équipe",
+  "f": "lead",
+  "g": "aide",
+  "metiers": [
+   "animateur",
+   "event",
+   "prof",
+   "marketing"
+  ],
+  "essai": "Prends le rôle de capitaine ou d’arbitre, ou aide à encadrer une équipe de plus jeunes."
+ },
+ {
+  "cat": "sport",
+  "id": "sport_solo",
+  "nom": "Sport en solo, fitness",
+  "f": "fab",
+  "g": "comp",
+  "metiers": [
+   "animateur",
+   "infirmier",
+   "entrepreneur",
+   "prof"
+  ],
+  "essai": "Prépare un défi (course, trail) en suivant un plan d’entraînement que tu construis toi-même."
+ },
+ {
+  "cat": "sport",
+  "id": "scene",
+  "nom": "Danse, théâtre, scène",
+  "f": "crea",
+  "g": "aide",
+  "metiers": [
+   "event",
+   "animateur",
+   "com",
+   "prof"
+  ],
+  "essai": "Rejoins une troupe ou une impro, ou aide à organiser un spectacle."
+ },
+ {
+  "cat": "art",
+  "id": "dessin",
+  "nom": "Dessin, illustration",
+  "f": "crea",
+  "g": "comp",
+  "metiers": [
+   "graphiste",
+   "anim3d",
+   "styliste",
+   "archi"
+  ],
+  "essai": "Fais un portfolio en ligne avec 10 de tes dessins, ou crée l’affiche d’un événement."
+ },
+ {
+  "cat": "art",
+  "id": "photo_video",
+  "nom": "Photo, vidéo, montage",
+  "f": "crea",
+  "g": "fab",
+  "metiers": [
+   "photographe",
+   "monteur",
+   "com",
+   "journaliste"
+  ],
+  "essai": "Filme un court sujet (portrait, reportage) et monte-le de A à Z."
+ },
+ {
+  "cat": "art",
+  "id": "musique",
+  "nom": "Musique",
+  "f": "crea",
+  "g": "orga",
+  "metiers": [
+   "monteur",
+   "event",
+   "animateur",
+   "prof"
+  ],
+  "essai": "Compose un morceau ou monte un groupe, puis joue pour un événement."
+ },
+ {
+  "cat": "art",
+  "id": "ecriture",
+  "nom": "Écriture, lecture",
+  "f": "crea",
+  "g": "comp",
+  "metiers": [
+   "journaliste",
+   "avocat",
+   "com",
+   "prof"
+  ],
+  "essai": "Tiens un blog, écris pour le journal du lycée ou une revue étudiante."
+ },
+ {
+  "cat": "art",
+  "id": "mode",
+  "nom": "Mode, customisation",
+  "f": "crea",
+  "g": "fab",
+  "metiers": [
+   "styliste",
+   "marketing",
+   "commercial",
+   "entrepreneur"
+  ],
+  "essai": "Customise des vêtements et essaie de les vendre sur une appli de seconde main."
+ },
+ {
+  "cat": "art",
+  "id": "bricolage",
+  "nom": "Bricolage, DIY",
+  "f": "fab",
+  "g": "crea",
+  "metiers": [
+   "menuisier",
+   "archi",
+   "elec",
+   "plombier"
+  ],
+  "essai": "Construis un meuble ou un petit objet utile, en suivant un tutoriel."
+ },
+ {
+  "cat": "num",
+  "id": "jeux_video",
+  "nom": "Jeux vidéo",
+  "f": "comp",
+  "g": "crea",
+  "metiers": [
+   "dev",
+   "anim3d",
+   "cyber",
+   "data"
+  ],
+  "essai": "Crée un mini-jeu avec un outil gratuit, ou participe à une « game jam »."
+ },
+ {
+  "cat": "num",
+  "id": "coder",
+  "nom": "Coder, créer des applis",
+  "f": "comp",
+  "g": "crea",
+  "metiers": [
+   "dev",
+   "cyber",
+   "data",
+   "chercheur"
+  ],
+  "essai": "Réalise un petit projet (site, appli, bot) et publie-le pour le montrer."
+ },
+ {
+  "cat": "num",
+  "id": "reseaux",
+  "nom": "Réseaux sociaux, création de contenu",
+  "f": "lead",
+  "g": "crea",
+  "metiers": [
+   "marketing",
+   "com",
+   "journaliste",
+   "monteur"
+  ],
+  "essai": "Lance une chaîne ou un compte sur un sujet qui te passionne et suis les statistiques."
+ },
+ {
+  "cat": "num",
+  "id": "electro",
+  "nom": "Électronique, robots, drones",
+  "f": "fab",
+  "g": "comp",
+  "metiers": [
+   "elec",
+   "aero",
+   "cyber",
+   "meca"
+  ],
+  "essai": "Monte un petit circuit ou un robot avec une carte pour débutants."
+ },
+ {
+  "cat": "num",
+  "id": "strategie",
+  "nom": "Jeux de stratégie et de société",
+  "f": "comp",
+  "g": "orga",
+  "metiers": [
+   "data",
+   "avocat",
+   "controleur",
+   "chercheur"
+  ],
+  "essai": "Organise un tournoi ou crée ta propre règle de jeu."
+ },
+ {
+  "cat": "nature",
+  "id": "nature",
+  "nom": "Nature, randonnée, écologie",
+  "f": "comp",
+  "g": "fab",
+  "metiers": [
+   "environnement",
+   "paysagiste",
+   "chercheur",
+   "labo"
+  ],
+  "essai": "Participe à un chantier nature ou à un comptage d’oiseaux ou de plantes."
+ },
+ {
+  "cat": "nature",
+  "id": "animaux",
+  "nom": "Animaux",
+  "f": "aide",
+  "g": "fab",
+  "metiers": [
+   "environnement",
+   "paysagiste",
+   "labo",
+   "animateur"
+  ],
+  "essai": "Fais du bénévolat dans un refuge ou une ferme pédagogique."
+ },
+ {
+  "cat": "nature",
+  "id": "jardin",
+  "nom": "Jardinage",
+  "f": "fab",
+  "g": "orga",
+  "metiers": [
+   "paysagiste",
+   "environnement",
+   "entrepreneur",
+   "menuisier"
+  ],
+  "essai": "Entretiens un potager, un jardin partagé ou un balcon."
+ },
+ {
+  "cat": "nature",
+  "id": "mecanique",
+  "nom": "Mécanique, moto, voitures",
+  "f": "fab",
+  "g": "comp",
+  "metiers": [
+   "meca",
+   "aero",
+   "elec",
+   "plombier"
+  ],
+  "essai": "Aide à entretenir un véhicule ou rejoins un atelier de réparation."
+ },
+ {
+  "cat": "social",
+  "id": "benevolat",
+  "nom": "Bénévolat, associations",
+  "f": "aide",
+  "g": "lead",
+  "metiers": [
+   "assistsocial",
+   "educ",
+   "animateur",
+   "infirmier"
+  ],
+  "essai": "Rejoins une association près de chez toi, ou fais un service civique."
+ },
+ {
+  "cat": "social",
+  "id": "ecouter",
+  "nom": "Écouter et conseiller mes amis",
+  "f": "aide",
+  "g": "comp",
+  "metiers": [
+   "psy",
+   "assistsocial",
+   "educ",
+   "banque"
+  ],
+  "essai": "Deviens délégué·e, médiateur·rice ou bénévole d’écoute dans ton établissement."
+ },
+ {
+  "cat": "social",
+  "id": "enfants",
+  "nom": "Garder, aider des enfants",
+  "f": "aide",
+  "g": "crea",
+  "metiers": [
+   "prof",
+   "educ",
+   "animateur",
+   "psy"
+  ],
+  "essai": "Passe le BAFA ou donne des cours de soutien."
+ },
+ {
+  "cat": "social",
+  "id": "debat",
+  "nom": "Débat, actualité, politique",
+  "f": "lead",
+  "g": "crea",
+  "metiers": [
+   "avocat",
+   "journaliste",
+   "com",
+   "marketing"
+  ],
+  "essai": "Participe à un concours d’éloquence ou à un club de débat."
+ },
+ {
+  "cat": "social",
+  "id": "sante",
+  "nom": "Santé, secourisme",
+  "f": "aide",
+  "g": "comp",
+  "metiers": [
+   "infirmier",
+   "labo",
+   "psy",
+   "chercheur"
+  ],
+  "essai": "Passe le PSC1 (premiers secours) ou aide à une collecte de sang."
+ },
+ {
+  "cat": "vie",
+  "id": "cuisine",
+  "nom": "Cuisine, pâtisserie",
+  "f": "fab",
+  "g": "crea",
+  "metiers": [
+   "boulanger",
+   "entrepreneur",
+   "event",
+   "animateur"
+  ],
+  "essai": "Prépare un repas pour 10 personnes, ou vends tes gâteaux à un événement."
+ },
+ {
+  "cat": "vie",
+  "id": "voyage",
+  "nom": "Voyages, langues, cultures",
+  "f": "lead",
+  "g": "aide",
+  "metiers": [
+   "event",
+   "commercial",
+   "journaliste",
+   "com"
+  ],
+  "essai": "Échange avec des correspondants, ou prépare un séjour de A à Z."
+ },
+ {
+  "cat": "vie",
+  "id": "organiser",
+  "nom": "Organiser des sorties, des soirées",
+  "f": "lead",
+  "g": "orga",
+  "metiers": [
+   "event",
+   "com",
+   "marketing",
+   "animateur"
+  ],
+  "essai": "Prends en charge un événement (budget, planning, invitations) du début à la fin."
+ },
+ {
+  "cat": "vie",
+  "id": "finance",
+  "nom": "Argent, bourse, business",
+  "f": "orga",
+  "g": "lead",
+  "metiers": [
+   "banque",
+   "controleur",
+   "entrepreneur",
+   "compta"
+  ],
+  "essai": "Suis un portefeuille fictif ou monte un mini-projet avec un budget."
+ },
+ {
+  "cat": "vie",
+  "id": "collection",
+  "nom": "Collections, ranger, trier",
+  "f": "orga",
+  "g": "comp",
+  "metiers": [
+   "logistique",
+   "compta",
+   "gestion",
+   "paie"
+  ],
+  "essai": "Catalogue ta collection dans un tableur et trouve un système de classement."
+ },
+ {
+  "cat": "vie",
+  "id": "vente",
+  "nom": "Vendre, négocier, brocante",
+  "f": "lead",
+  "g": "orga",
+  "metiers": [
+   "commercial",
+   "entrepreneur",
+   "marketing",
+   "banque"
+  ],
+  "essai": "Tiens un stand à une brocante ou à un marché de lycée."
+ },
+ {
+  "cat": "vie",
+  "id": "sciences",
+  "nom": "Sciences, expériences",
+  "f": "comp",
+  "g": "fab",
+  "metiers": [
+   "labo",
+   "chercheur",
+   "environnement",
+   "data"
+  ],
+  "essai": "Monte une expérience pour une fête de la science, ou rejoins un club sciences."
+ }
+];
+window.APPFUTUR = { FAM, ORDER, LEVELS, QS, QSL, FORM, METIERS, PCATS, PASSIONS };

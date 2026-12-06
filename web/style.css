@@ -160,3 +160,16 @@ h3{letter-spacing:-.01em}
 .pill{display:inline-flex;align-items:center;gap:6px}
 .bar .lab{display:flex;align-items:center;gap:6px}
 .bar .lab i{display:flex}
+
+/* ---- Passions ---- */
+.btn.pink{background:#E5487A;box-shadow:0 10px 24px -10px rgba(229,72,122,.7)}
+.btn[disabled]{background:#D9D5CA;color:#5C5A70;box-shadow:none;cursor:default}
+.chip.hob{display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 8px}
+.chip.hob i{width:28px;height:28px;border-radius:50%;background:var(--hb);color:var(--hc);display:flex;align-items:center;justify-content:center}
+.chip.hob[aria-pressed=true]{background:var(--hc);border-color:var(--hc);color:#fff}
+.chip.hob[aria-pressed=true] i{background:#fff;animation:heart .4s cubic-bezier(.3,1.7,.5,1)}
+.sticky{position:sticky;bottom:0;padding:16px 0 calc(12px + env(safe-area-inset-bottom));margin:0 -20px;padding-left:20px;padding-right:20px;background:linear-gradient(to top,#FFFBF4 70%,rgba(255,251,244,0));z-index:5}
+.sticky .btn{width:100%}
+.try{display:flex;gap:12px;align-items:flex-start;border:2px solid;border-radius:20px;background:#fff;padding:12px 14px;font-size:14px;line-height:1.45}
+.try i{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.try b{display:block;font-size:15px;margin-bottom:2px}

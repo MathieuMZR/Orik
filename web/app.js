@@ -1,10 +1,10 @@
 (function () {
   'use strict';
-  const { FAM, ORDER, LEVELS, FORM, METIERS } = window.APPFUTUR;
+  const { FAM, ORDER, LEVELS, FORM, METIERS, PCATS, PASSIONS } = window.APPFUTUR;
   let QS = window.APPFUTUR.QS;
   const app = document.getElementById('app');
   const DEMO = [4, 3, 1, 4, 2, 0, 3, 4, 3, 1, 1, 2];
-  const st = { screen: 'home', i: 0, answers: [], name: '', metier: null, fsel: null, favs: [], ville: '', center: null, school: 0 };
+  const st = { screen: 'home', i: 0, answers: [], name: '', metier: null, fsel: null, favs: [], passions: [], pback: 'home', ret: 'result', ville: '', center: null, school: 0 };
   let etabs = [];
   let dataInfo = { sample: true, source: '' };
   let map = null;
@@ -31,6 +31,7 @@
     search: '<circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path>',
     locate: '<circle cx="12" cy="12" r="3"></circle><path d="M12 2v4"></path><path d="M12 18v4"></path><path d="M2 12h4"></path><path d="M18 12h4"></path>',
     ext: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><path d="M15 3h6v6"></path><path d="M10 14L21 3"></path>',
+    spark: '<path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6z"></path>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>'
   };
   const ico = (name, size) => '<svg class="ic" width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
@@ -56,9 +57,22 @@
     ORDER.forEach((k) => { p[k] = mx[k] ? Math.round((s[k] / mx[k]) * 100) : 0; });
     return p;
   }
+  const chosen = () => PASSIONS.filter((x) => st.passions.includes(x.id));
+  const hits = (id) => chosen().filter((x) => x.metiers.includes(id)).length;
+  function pranked() {
+    const done = st.answers.length >= QS.length;
+    const p = done ? pct() : null;
+    return METIERS.map((m) => ({ m, n: hits(m.id), q: p ? Math.round(0.7 * p[m.f] + 0.3 * p[m.g]) : 0 }))
+      .filter((x) => x.n > 0).sort((a, b) => b.n - a.n || b.q - a.q).slice(0, 8);
+  }
+  function topFam(list) {
+    const c = {};
+    list.forEach((x) => { c[x.f] = (c[x.f] || 0) + 1; });
+    return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || 'comp';
+  }
   function ranked() {
     const p = pct();
-    return METIERS.map((m) => ({ m, match: Math.round(0.7 * p[m.f] + 0.3 * p[m.g]) })).sort((a, b) => b.match - a.match).slice(0, 6);
+    return METIERS.map((m) => ({ m, match: Math.min(99, Math.round(0.7 * p[m.f] + 0.3 * p[m.g]) + Math.min(15, 5 * hits(m.id))) })).sort((a, b) => b.match - a.match).slice(0, 6);
   }
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let busy = false;
@@ -80,6 +94,8 @@
     }
     if (screen === 'fiche') { const m = cur(); return [FAM[m.f].color, FAM[m.f].bg, m.nom]; }
     if (screen === 'ecoles') return ['#1E9E5A', '#DDF5E8', 'Près de chez toi'];
+    if (screen === 'passions') return ['#E5487A', '#FFE0EA', 'Tes passions'];
+    if (screen === 'pres') { const F = FAM[topFam(chosen())]; return [F.color, F.bg, 'Tes pistes']; }
     return ['#17162B', '#FFFBF4', 'AppFutur'];
   }
   const go = (screen, extra) => {
@@ -124,7 +140,35 @@
       <button class="btn shine up" style="animation-delay:1100ms" data-a="start" data-m="short">${ico('go')}Version rapide · 12 questions</button>
       <button class="btn ghost up" style="animation-delay:1180ms" data-a="start" data-m="long">${ico('list')}Version complète · 30 questions</button>
       <p class="small up" style="text-align:center;animation-delay:1250ms">3 à 8 minutes · pas de bonne ou de mauvaise réponse · rien n'est enregistré</p>
+      <button class="btn pink up" style="animation-delay:1220ms" data-a="passions" data-b="home">${ico('spark')}Explorer par mes passions</button>
       <button class="link up" style="animation-delay:1300ms" data-a="demo">${ico('eye', 18)}Voir un exemple de résultat</button>
+    </section>`;
+  }
+  function passionsScreen() {
+    const n = st.passions.length;
+    return `<section class="screen" style="--oc:#E5487A">
+      <div class="row"><button class="icon back" data-a="pback" aria-label="Retour">${BACK}</button><h2 style="font-size:28px;line-height:1.1">Tes passions</h2></div>
+      <p class="muted">Touche tout ce que tu aimes faire, même « pour le plaisir ». Une passion peut devenir un métier, ou t'aider à choisir une formation.</p>
+      ${PCATS.map((c) => `<div class="col"><h3>${c.nom}</h3><div class="wrap">${PASSIONS.filter((x) => x.cat === c.id).map((x) => `<button class="chip hob" data-a="hob" data-id="${x.id}" aria-pressed="${st.passions.includes(x.id)}" style="--hc:${FAM[x.f].color};--hb:${FAM[x.f].bg}"><i>${ico(x.f, 16)}</i>${x.nom}</button>`).join('')}</div></div>`).join('')}
+      <div class="sticky"><button class="btn pink" data-a="pgo" ${n ? '' : 'disabled'}>${ico('go')}${n ? 'Voir mes pistes (' + n + ')' : 'Choisis au moins une passion'}</button></div>
+    </section>`;
+  }
+  function pres() {
+    const list = pranked();
+    const sel = chosen();
+    const fam = topFam(sel);
+    const F = FAM[fam];
+    const done = st.answers.length >= QS.length;
+    const bubs = [[10, 10, 80, 0], [72, 6, 110, 1.2], [60, 60, 60, 0.6], [4, 64, 50, 2]].map((b) => `<i class="bub" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}px;height:${b[2]}px;animation-duration:${6 + b[3]}s;animation-delay:-${b[3]}s;background:${b[2] > 70 ? F.color + '33' : 'rgba(255,255,255,.65)'}"></i>`).join('');
+    return `<section class="screen" style="--oc:${F.color}">
+      <div class="row"><button class="icon back" data-a="passions" data-b="pres" aria-label="Modifier mes passions">${BACK}</button></div>
+      <div class="top" style="background:${F.bg}">${bubs}<p class="muted">Tes passions</p><h2>Ce que tes passions racontent</h2>
+        <div class="wrap">${sel.map((x) => `<span class="tag" style="background:#fff;border-color:#fff">${x.nom}</span>`).join('')}</div></div>
+      <div class="col"><h3>Des métiers où tes passions comptent</h3>${list.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="animation-delay:${n * 60}ms" data-a="metier" data-ret="pres" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}">${x.n} passion${x.n > 1 ? 's' : ''}</span></button>`).join('')}</div>
+      <div class="col"><h3>Pour t'y essayer</h3>${sel.map((x) => `<div class="try" style="border-color:${FAM[x.f].bg}"><i style="color:${FAM[x.f].color};background:${FAM[x.f].bg}">${ico(x.f, 18)}</i><span><b>${x.nom}</b>${x.essai}</span></div>`).join('')}</div>
+      ${done ? `<button class="btn" data-a="toresults2">${ico('go')}Voir mon profil complet</button>` : `<button class="btn" data-a="start" data-m="short">${ico('go')}Affiner avec le questionnaire</button>`}
+      <button class="btn ghost" data-a="passions" data-b="pres">${ico('spark')}Modifier mes passions</button>
+      <p class="small">Les passions donnent des pistes, pas des certitudes : les métiers proposés sont des exemples, à explorer avec l'ONISEP.</p>
     </section>`;
   }
   function quiz() {
@@ -151,6 +195,8 @@
       <div class="col" style="gap:12px"><h3>Tes centres d'intérêt</h3>${sorted.map((k) => `<div class="bar"><span class="lab"><i style="color:${FAM[k].color}">${ico(k, 16)}</i>${FAM[k].nom}</span><div><b style="width:${p[k]}%;background:${FAM[k].color};animation-delay:${ORDER.indexOf(k) * 90}ms"></b></div><span data-count="${p[k]}">${p[k]}%</span></div>`).join('')}</div>
       <div class="col"><h3>Des métiers pour toi</h3>${r.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="animation-delay:${n * 70}ms" data-a="metier" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}" data-count="${x.match}">${x.match}%</span></button>`).join('')}</div>
       <div class="col"><h3>Des formations à explorer</h3><div class="wrap">${fl.map((k) => `<span class="tag">${FORM[k].court}</span>`).join('')}</div></div>
+      ${st.passions.length ? `<div class="col"><h3>Tes passions</h3><div class="wrap">${chosen().map((x) => `<span class="tag" style="border-color:${FAM[x.f].bg};background:${FAM[x.f].bg}">${x.nom}</span>`).join('')}</div><p class="small">Elles ajoutent jusqu'à 15 points de compatibilité aux métiers liés.</p></div>` : ''}
+      <button class="btn pink" data-a="passions" data-b="result">${ico('spark')}${st.passions.length ? 'Modifier mes passions' : 'Ajouter mes passions pour affiner'}</button>
       <button class="btn violet" data-a="ecoles-r">${ico('pin')}Trouver des écoles près de chez moi</button>
       <button class="btn ghost" data-a="restart">${ico('refresh')}Refaire le test</button>
     </section>`;
@@ -268,12 +314,14 @@
       if (st.screen === 'quiz') return FAM[QS[Math.min(st.i, QS.length - 1)].f].color;
       if (st.screen === 'result') { const p = pct(); return FAM[ORDER.slice().sort((a, b) => p[b] - p[a])[0]].color; }
       if (st.screen === 'fiche' || st.screen === 'ecoles') return FAM[cur().f].color;
+      if (st.screen === 'passions') return '#E5487A';
+      if (st.screen === 'pres') return FAM[topFam(chosen())].color;
     } catch (e) { /* couleur par défaut */ }
     return '#5B3DF5';
   }
   let lastKey = '';
   function render() {
-    const views = { home, quiz, result: results, fiche, ecoles };
+    const views = { home, quiz, result: results, fiche, ecoles, passions: passionsScreen, pres };
     document.documentElement.style.setProperty('--ctx', ctxColor());
     const key = st.screen + (st.screen === 'quiz' ? ':' + st.i : '');
     const changed = key !== lastKey;
@@ -317,8 +365,13 @@
         if (st.answers.length >= QS.length) go('result'); else { st.i++; render(); window.scrollTo(0, 0); }
       }, 300);
     }
-    else if (a === 'metier') go('fiche', { metier: b.dataset.id, fsel: null });
-    else if (a === 'toresults') go('result');
+    else if (a === 'metier') go('fiche', { metier: b.dataset.id, fsel: null, ret: b.dataset.ret || 'result' });
+    else if (a === 'toresults') go(st.ret === 'pres' ? 'pres' : 'result');
+    else if (a === 'toresults2') go('result');
+    else if (a === 'passions') go('passions', { pback: b.dataset.b || 'home' });
+    else if (a === 'pback') go(st.pback === 'result' ? 'result' : st.pback === 'pres' ? 'pres' : 'home');
+    else if (a === 'pgo') { if (st.passions.length) go('pres'); }
+    else if (a === 'hob') { const id = b.dataset.id; st.passions = st.passions.includes(id) ? st.passions.filter((x) => x !== id) : st.passions.concat(id); render(); }
     else if (a === 'restart') go('home', { i: 0, answers: [] });
     else if (a === 'fsel') { st.fsel = b.dataset.k || null; st.school = 0; render(); }
     else if (a === 'fav') { const m = cur(); st.favs = st.favs.includes(m.id) ? st.favs.filter((x) => x !== m.id) : st.favs.concat(m.id); render(); }
