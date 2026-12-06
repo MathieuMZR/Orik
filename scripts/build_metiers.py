@@ -62,22 +62,47 @@ def main():
     sample = [{k: [s[:300] for s in v[:4]] for k, v in d.items()} for d in flats[:3]]
     json.dump(sample, open("web/data/_extrait_fiches.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
-    def pick(d, *keys):
-        for p, v in d.items():
-            low = p.lower()
-            if any(k in low for k in keys):
-                return v[0]
-        return ""
+    import html as H
+    def txt(s):
+        return re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
-    items = []
+    def heads(s):
+        return [txt(h) for h in re.findall(r"<h5>(.*?)</h5>", s or "", re.S) if txt(h)]
+
+    def one(d, key):
+        v = d.get(key)
+        return v[0] if v else ""
+
+    items, ci_all, niv_all = [], collections.Counter(), collections.Counter()
     for d in flats:
-        nom = pick(d, "/nom_metier", "/libelle", "/nom")
+        nom = one(d, "/nom_metier")
         if not nom:
             continue
-        items.append({"nom": nom, "accroche": pick(d, "accroche")[:300], "description": pick(d, "description")[:700],
-                      "niveau": pick(d, "niveau")[:120], "formation": pick(d, "formation_min", "formation")[:300]})
+        vie = one(d, "/vie_professionnelle")
+        m = re.search(r"Salaire du d[ée]butant.*?<p>(.*?)</p>", vie, re.S)
+        ci = d.get("/centres_interet/centre_interet/libelle", [])
+        niv = one(d, "/niveau_acces_min/libelle")
+        ci_all.update(ci)
+        niv_all[niv] += 1
+        items.append({
+            "id": one(d, "/identifiant"), "nom": nom,
+            "m": one(d, "/libelle_masculin"), "f": one(d, "/libelle_feminin"),
+            "accroche": txt(one(d, "/accroche_metier"))[:320],
+            "court": txt(one(d, "/format_court"))[:520],
+            "nature": heads(one(d, "/nature_travail"))[:4],
+            "qualites": heads(one(d, "/competences"))[:4],
+            "acces": txt(one(d, "/acces_metier"))[:420],
+            "salaire": txt(m.group(1))[:140] if m else "",
+            "niveau": niv, "niveauId": one(d, "/niveau_acces_min/id"),
+            "secteurs": d.get("/secteurs_activite/secteur_activite/libelle", [])[:4],
+            "ci": ci, "statut": d.get("/statuts/statut/libelle", [])[:2],
+            "syn": d.get("/synonymes/synonyme/nom_metier", [])[:4],
+        })
     open("web/data/metiers_onisep.js", "w", encoding="utf-8").write(
         "// Généré par scripts/build_metiers.py (ONISEP, ODbL)\nwindow.METIERS_ONISEP = " + json.dumps(items, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    json.dump({"centres_interet": ci_all.most_common(), "niveaux": niv_all.most_common(),
+               "secteurs": collections.Counter(s for i in items for s in i["secteurs"]).most_common(60)},
+              open("web/data/_stats_metiers.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(len(items), "métiers écrits")
 
 
