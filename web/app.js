@@ -4,7 +4,7 @@
   let QS = window.APPFUTUR.QS;
   const app = document.getElementById('app');
   const DEMO = [4, 3, 1, 4, 2, 0, 3, 4, 3, 1, 1, 2];
-  const st = { screen: 'home', i: 0, answers: [], name: '', metier: null, fsel: null, favs: [], passions: [], pback: 'home', ret: 'result', ville: '', center: null, school: 0 };
+  const st = { screen: 'home', i: 0, answers: [], name: '', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], pback: 'home', ret: 'result', ville: '', center: null, school: 0 };
   let etabs = [];
   let dataInfo = { sample: true, source: '' };
   let map = null;
@@ -58,12 +58,41 @@
     return p;
   }
   const chosen = () => PASSIONS.filter((x) => st.passions.includes(x.id));
-  const hits = (id) => chosen().filter((x) => x.metiers.includes(id)).length;
+  const ALL = (window.CATALOG && window.CATALOG.length) ? window.CATALOG
+    : METIERS.map((m) => Object.assign({}, m, { vec: { [m.f]: 0.7, [m.g]: 0.3 }, lvl: 4, salaire: '', secteurs: [] }));
+  const PKW = {
+    sport_equipe: 'sport|entra[iî]n|animateur|coach', sport_solo: 'sport|entra[iî]n|coach|kin[ée]|physique',
+    scene: 'spectacle|danse|th[ée][aâ]tre|com[ée]dien|sc[èe]ne|artiste', dessin: 'dessin|illustr|graphi|design|architect|anim',
+    photo_video: 'photo|vid[ée]o|cin[ée]ma|audiovisuel|image|monteur|r[ée]alisat', musique: 'musi|son\\b|chant|instrument|audio|spectacle',
+    ecriture: 'journalis|[ée]crivain|r[ée]dact|[ée]dit|libraire|biblioth|auteur|traduct', mode: 'mode|styl|couture|textile|luxe|habill',
+    bricolage: 'menuis|bois|bricol|b[âa]timent|plomb|[ée]lectric|ma[çc]on|r[ée]novation|artisan', jeux_video: 'jeu vid[ée]o|jeux vid[ée]o|game|informatique|d[ée]velopp',
+    coder: 'd[ée]velopp|informatique|logiciel|web|programm|donn[ée]es|cyber|r[ée]seau|num[ée]rique', reseaux: 'communic|community|marketing|r[ée]seaux sociaux|digital|publicit',
+    electro: '[ée]lectro|robot|drone|a[ée]ronaut|automat|m[ée]catron|syst[èe]mes', strategie: 'strat[ée]g|analyste|juriste|avocat|stat|donn[ée]es',
+    nature: 'nature|environnement|forest|paysag|agricult|garde|[ée]colog|biodiversit', animaux: 'animal|v[ée]t[ée]rin|[ée]levage|[ée]questre|[ée]quin|soigneur|zoo|chien',
+    jardin: 'jardin|paysag|horticul|fleur|plante|espaces verts|maraîch', mecanique: 'm[ée]canic|moto|automobile|v[ée]hicule|carrosse|motoriste',
+    benevolat: 'social|humanitaire|association|insertion|solidar|[ée]ducateur', ecouter: 'psycho|conseill|m[ée]diat|social|accompagn|orthophon',
+    enfants: 'enfant|petite enfance|professeur|enseignant|[ée]ducateur|animateur|puéricult', debat: 'avocat|juriste|journalis|politi|diplomat|magistrat|d[ée]bat',
+    sante: 'sant[ée]|infirm|m[ée]decin|soins|pharmac|kin[ée]|aide-soignant|secouris', cuisine: 'cuisin|p[âa]tiss|boulang|chef|restaur|traiteur|boucher',
+    voyage: 'voyage|tourisme|h[ôo]tess|guide|traduct|interpr[èe]te|international|navigant', organiser: '[ée]v[ée]nement|organis|planning|logisti|festival',
+    finance: 'banq|financ|bours|assurance|comptab|gestion|audit|patrimoine', collection: 'archiv|conservat|biblioth|logisti|stock|collection|mus[ée]e|gestion',
+    vente: 'commerc|vente|vendeur|n[ée]gocia|acheteur|commercial|immobilier', sciences: 'chercheur|laborat|scientif|chimi|physi|biolog|ing[ée]nieur recherche|recherche'
+  };
+  const PRX = {};
+  Object.keys(PKW).forEach((k) => { PRX[k] = new RegExp(PKW[k], 'i'); });
+  const hay = (m) => m.nom + ' ' + (m.secteurs || []).join(' ') + ' ' + (m.syn || []).join(' ');
+  function pHit(p, m) { return PRX[p.id] ? PRX[p.id].test(hay(m)) : false; }
+  function passScore(m) {
+    return chosen().reduce((s, p) => s + (pHit(p, m) ? 2 : 0) + 0.5 * ((m.vec[p.f] || 0) + 0.5 * (m.vec[p.g] || 0)), 0);
+  }
+  const nHit = (m) => chosen().filter((p) => pHit(p, m) || (m.vec[p.f] || 0) >= 0.5).length;
+  const LVLS = [['all', 'Tous niveaux'], ['bts', 'Jusqu’à bac+2'], ['lic', 'Bac+3 / bac+4'], ['mas', 'Bac+5 et plus']];
+  const lvlOk = (m) => st.lvl === 'all' || (st.lvl === 'bts' && m.lvl <= 3) || (st.lvl === 'lic' && m.lvl >= 4 && m.lvl <= 5) || (st.lvl === 'mas' && m.lvl >= 6);
+  const score = (m, p) => Object.keys(m.vec).reduce((s, f) => s + m.vec[f] * (p[f] || 0), 0);
   function pranked() {
     const done = st.answers.length >= QS.length;
     const p = done ? pct() : null;
-    return METIERS.map((m) => ({ m, n: hits(m.id), q: p ? Math.round(0.7 * p[m.f] + 0.3 * p[m.g]) : 0 }))
-      .filter((x) => x.n > 0).sort((a, b) => b.n - a.n || b.q - a.q).slice(0, 8);
+    return ALL.map((m) => ({ m, s: passScore(m), n: nHit(m), q: p ? score(m, p) : 0 }))
+      .filter((x) => x.s >= 1.2 && x.n > 0).sort((a, b) => b.s - a.s || b.q - a.q).slice(0, 10);
   }
   function topFam(list) {
     const c = {};
@@ -72,7 +101,8 @@
   }
   function ranked() {
     const p = pct();
-    return METIERS.map((m) => ({ m, match: Math.min(99, Math.round(0.7 * p[m.f] + 0.3 * p[m.g]) + Math.min(15, 5 * hits(m.id))) })).sort((a, b) => b.match - a.match).slice(0, 6);
+    return ALL.filter(lvlOk).map((m) => ({ m, match: Math.min(99, Math.round(score(m, p)) + Math.min(15, Math.round(passScore(m) * 3))) }))
+      .sort((a, b) => b.match - a.match).slice(0, 8);
   }
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let busy = false;
@@ -124,7 +154,7 @@
     document.body.appendChild(box);
     setTimeout(() => box.remove(), 2400);
   }
-  const cur = () => METIERS.find((m) => m.id === st.metier) || ranked()[0].m;
+  const cur = () => ALL.find((m) => m.id === st.metier) || ranked()[0].m;
 
   function home() {
     const words = 'Trouve ce qui te fait'.split(' ').map((w, n) => `<span class="w" style="animation-delay:${420 + n * 70}ms">${w}</span>`).join(' ');
@@ -193,7 +223,7 @@
       <div class="top" style="background:${top.bg}">${bubbles}<b style="font-size:14px">${st.name.trim() ? 'Bravo ' + esc(st.name.trim()) + ' !' : 'Bravo !'}</b>
         <p class="muted">Ton profil</p><h2>${top.titre} &amp; ${second.nom.toLowerCase()}</h2><p style="line-height:1.5">${top.desc}</p></div>
       <div class="col" style="gap:12px"><h3>Tes centres d'intérêt</h3>${sorted.map((k) => `<div class="bar"><span class="lab"><i style="color:${FAM[k].color}">${ico(k, 16)}</i>${FAM[k].nom}</span><div><b style="width:${p[k]}%;background:${FAM[k].color};animation-delay:${ORDER.indexOf(k) * 90}ms"></b></div><span data-count="${p[k]}">${p[k]}%</span></div>`).join('')}</div>
-      <div class="col"><h3>Des métiers pour toi</h3>${r.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="animation-delay:${n * 70}ms" data-a="metier" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}" data-count="${x.match}">${x.match}%</span></button>`).join('')}</div>
+      <div class="col"><h3>Des métiers pour toi</h3><div class="wrap">${LVLS.map((l) => `<button class="chip" data-a="lvl" data-k="${l[0]}" aria-pressed="${st.lvl === l[0]}">${l[1]}</button>`).join('')}</div>${r.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="animation-delay:${n * 70}ms" data-a="metier" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}" data-count="${x.match}">${x.match}%</span></button>`).join('')}</div>
       <div class="col"><h3>Des formations à explorer</h3><div class="wrap">${fl.map((k) => `<span class="tag">${FORM[k].court}</span>`).join('')}</div></div>
       ${st.passions.length ? `<div class="col"><h3>Tes passions</h3><div class="wrap">${chosen().map((x) => `<span class="tag" style="border-color:${FAM[x.f].bg};background:${FAM[x.f].bg}">${x.nom}</span>`).join('')}</div><p class="small">Elles ajoutent jusqu'à 15 points de compatibilité aux métiers liés.</p></div>` : ''}
       <button class="btn pink" data-a="passions" data-b="result">${ico('spark')}${st.passions.length ? 'Modifier mes passions' : 'Ajouter mes passions pour affiner'}</button>
@@ -223,17 +253,19 @@
       <div class="head" style="background:${f.bg}">
         <div class="row" style="justify-content:space-between"><button class="icon back" data-a="toresults" aria-label="Retour aux résultats">${BACK}</button>
         <button class="icon" data-a="fav" aria-pressed="${fav}" aria-label="${fav ? 'Retirer de mes pistes' : 'Ajouter à mes pistes'}" style="color:#D6336C">${fav ? '♥' : '♡'}</button></div>
-        <span class="pill" style="color:${f.color}">${ico(m.f, 16)}<span style="color:#17162B">${f.nom}</span></span><h2>${m.nom}</h2><p style="line-height:1.5">${m.resume}</p>
-        <div class="facts"><div><small>Niveau d'études</small><b>${m.niveau}</b></div><div><small>Salaire débutant</small><b>[À compléter]</b></div></div></div>
+        <span class="pill" style="color:${f.color}">${ico(m.f, 16)}<span style="color:#17162B">${f.nom}</span></span><h2>${m.nom}</h2><p style="line-height:1.5">${esc(m.resume)}</p>
+        <div class="facts"><div><small>Niveau d'études</small><b>${m.niveau}</b></div><div><small>Salaire débutant</small><b>${m.salaire ? esc(m.salaire.replace(/^A partir de/i, 'Dès')) : 'Non précisé'}</b></div></div></div>
       <div class="screen">
-        <div class="col"><h3>Ce que tu ferais</h3>${m.missions.map((x) => `<div class="bullet"><i style="background:${f.color}"></i><span>${x}</span></div>`).join('')}</div>
-        <div class="col"><h3>Les qualités utiles</h3><div class="wrap">${m.qualites.map((x) => `<span class="tag" style="background:${f.bg};border-color:${f.bg}">${x}</span>`).join('')}</div></div>
-        <div class="col"><h3>Comment y aller</h3>${m.etapes.map((x, n) => `<div class="step"><b>${n + 1}</b><span>${x}</span></div>`).join('')}</div>
+        ${m.missions && m.missions.length ? `<div class="col"><h3>Ce que tu ferais</h3>${m.missions.map((x) => `<div class="bullet"><i style="background:${f.color}"></i><span>${esc(x)}</span></div>`).join('')}</div>` : ''}
+        ${m.qualites && m.qualites.length ? `<div class="col"><h3>Les qualités utiles</h3><div class="wrap">${m.qualites.map((x) => `<span class="tag" style="background:${f.bg};border-color:${f.bg}">${esc(x)}</span>`).join('')}</div></div>` : ''}
+        ${m.secteurs && m.secteurs.length ? `<div class="col"><h3>Secteurs</h3><div class="wrap">${m.secteurs.map((x) => `<span class="tag">${esc(x)}</span>`).join('')}</div></div>` : ''}
+        ${m.etapes && m.etapes.length ? `<div class="col"><h3>Comment y aller</h3>${m.etapes.map((x, n) => `<div class="step"><b>${n + 1}</b><span>${esc(x)}</span></div>`).join('')}</div>` : ''}
         <div class="col"><h3>Formations et coût</h3><div class="wrap">${chips(m, true)}</div>
           <div class="cost"><span class="small" style="font-weight:700">${c.title}</span><span style="font-weight:600;line-height:1.4">${c.duree}</span>
             <div class="two"><div style="background:#DDF5E8"><small>Public</small>${c.pub}</div><div style="background:#FFF1CC"><small>Privé</small>${c.priv}</div></div>
             <span class="muted" style="font-size:13px">${c.note}</span><a href="${c.link}" target="_blank" rel="noopener" style="font-weight:700;min-height:44px;display:flex;align-items:center">${c.label} ↗</a></div>
           <span class="small">Montants indicatifs par an, hors logement et vie quotidienne. À vérifier sur le site de l'établissement.</span></div>
+        ${m.onisep ? '<p class="small">Fiche métier : ONISEP (licence ODbL). Pistes de formations déduites du niveau et du secteur du métier.</p>' : ''}
         <div class="col" style="gap:8px"><h3>Pour aller plus loin</h3>
           <a class="linkbtn" href="https://www.onisep.fr/recherche?context=metier&text=${q}" target="_blank" rel="noopener">${ico('book', 18)}Fiche métier sur l'ONISEP<span style="flex:1"></span>${ico('ext', 16)}</a>
           <a class="linkbtn" href="https://www.parcoursup.gouv.fr/" target="_blank" rel="noopener">${ico('search', 18)}Parcoursup : chercher une formation<span style="flex:1"></span>${ico('ext', 16)}</a></div>
@@ -367,6 +399,7 @@
     }
     else if (a === 'metier') go('fiche', { metier: b.dataset.id, fsel: null, ret: b.dataset.ret || 'result' });
     else if (a === 'toresults') go(st.ret === 'pres' ? 'pres' : 'result');
+    else if (a === 'lvl') { st.lvl = b.dataset.k; render(); }
     else if (a === 'toresults2') go('result');
     else if (a === 'passions') go('passions', { pback: b.dataset.b || 'home' });
     else if (a === 'pback') go(st.pback === 'result' ? 'result' : st.pback === 'pres' ? 'pres' : 'home');

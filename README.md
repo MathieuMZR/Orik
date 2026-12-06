@@ -9,7 +9,8 @@ La carte utilise Leaflet et le fond de carte Esri, sans clé (connexion internet
 
 ## Données
 
-- `web/content.js` : questions, familles, métiers et coûts indicatifs de formation (écrits à la main, à valider avec l'ONISEP).
+- `web/content.js` : questions, familles, passions et coûts indicatifs de formation (écrits à la main, à valider avec l'ONISEP).
+- `web/data/metiers_onisep.js` : 1 138 fiches métiers ONISEP (Idéo-Fiches métiers, ODbL), générées par `scripts/build_metiers.py`. `web/catalog.js` les relie aux familles d'intérêts grâce aux « centres d'intérêt » officiels de l'ONISEP et déduit des pistes de formations du niveau et du secteur.
 - `web/data/etablissements.js` : établissements. Actuellement des **données de test fictives** (`"sample": true`).
 - `scripts/build_data.py` : télécharge les données ouvertes ONISEP « Idéo – Actions de formation initiale, enseignement supérieur » sur data.gouv.fr et régénère le fichier ci-dessus. Un premier essai a téléchargé le fichier ONISEP et révélé ses colonnes, désormais renseignées dans le script, mais la correction n'a pas encore été exécutée. Les données de test sont en place.
 
