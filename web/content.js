@@ -55,6 +55,573 @@ const METIERS = [
   { id: 'entrepreneur', f: 'lead', g: 'crea', fk: ['but', 'com'], nom: 'Créateur·rice d’entreprise', niveau: 'Aucun diplôme exigé', resume: "Tu transformes une idée en activité : produit, service, boutique ou appli.", missions: ['Tester une idée auprès de clients', 'Trouver des financements', 'Recruter et piloter une équipe'], qualites: ['Audace', 'Autonomie', 'Résilience'], etapes: ['Tous les bacs possibles', 'BTS, BUT ou école de commerce aident', 'Incubateurs et dispositifs étudiants-entrepreneurs'] },
   { id: 'compta', f: 'orga', g: 'comp', fk: ['bts', 'lic'], nom: 'Comptable', niveau: 'Bac+2 à Bac+5', resume: "Tu tiens les comptes d'une entreprise et tu vérifies que tout est juste.", missions: ['Enregistrer les dépenses et recettes', 'Préparer les bilans', 'Conseiller sur la gestion'], qualites: ['Rigueur', 'Discrétion', 'Aisance avec les chiffres'], etapes: ['Bac STMG ou général', 'BTS Comptabilité et gestion', 'DCG puis DSCG pour aller plus loin'] },
   { id: 'gestion', f: 'orga', g: 'aide', fk: ['bts', 'but'], nom: 'Assistant·e de gestion', niveau: 'Bac+2', resume: "Tu es le bras droit d'une petite entreprise : clients, factures, planning et fournisseurs.", missions: ['Gérer les devis et factures', 'Organiser les plannings', 'Répondre aux clients et fournisseurs'], qualites: ['Organisation', 'Polyvalence', 'Fiabilité'], etapes: ['Bac STMG ou pro', 'BTS Gestion de la PME', 'Possible ensuite : licence pro'] },
-  { id: 'logistique', f: 'orga', g: 'fab', fk: ['bts', 'but', 'lic'], nom: 'Logisticien·ne', niveau: 'Bac pro à Bac+3', resume: "Tu fais en sorte que les marchandises arrivent au bon endroit, au bon moment.", missions: ['Gérer les stocks', 'Planifier les livraisons', 'Optimiser les circuits'], qualites: ['Organisation', 'Réactivité', 'Esprit d’équipe'], etapes: ['Bac pro Logistique ou STMG', 'BTS Gestion des transports et logistique associée', 'Possible ensuite : BUT ou licence pro'] }
+  { id: 'logistique', f: 'orga', g: 'fab', fk: ['bts', 'but', 'lic'], nom: 'Logisticien·ne', niveau: 'Bac pro à Bac+3', resume: "Tu fais en sorte que les marchandises arrivent au bon endroit, au bon moment.", missions: ['Gérer les stocks', 'Planifier les livraisons', 'Optimiser les circuits'], qualites: ['Organisation', 'Réactivité', 'Esprit d’équipe'], etapes: ['Bac pro Logistique ou STMG', 'BTS Gestion des transports et logistique associée', 'Possible ensuite : BUT ou licence pro'] },
+  {
+    "id": "photographe",
+    "f": "crea",
+    "g": "fab",
+    "fk": [
+     "bts",
+     "art"
+    ],
+    "nom": "Photographe",
+    "niveau": "Bac+2 à Bac+3",
+    "resume": "Tu racontes le monde en images : reportage, portrait, mode, produit ou événement.",
+    "missions": [
+     "Préparer la prise de vue et le matériel",
+     "Photographier et choisir les meilleures images",
+     "Retoucher et livrer au client"
+    ],
+    "qualites": [
+     "Œil artistique",
+     "Patience",
+     "Sens du contact"
+    ],
+    "etapes": [
+     "Bac général, techno ou pro",
+     "BTS Photographie ou école d’art",
+     "Portfolio et premières commandes"
+    ]
+   },
+   {
+    "id": "styliste",
+    "f": "crea",
+    "g": "fab",
+    "fk": [
+     "dnm",
+     "art"
+    ],
+    "nom": "Styliste de mode",
+    "niveau": "Bac+3 à Bac+5",
+    "resume": "Tu dessines des vêtements et des accessoires, de l'idée au prototype.",
+    "missions": [
+     "Chercher des inspirations et tendances",
+     "Dessiner les modèles",
+     "Suivre la fabrication des prototypes"
+    ],
+    "qualites": [
+     "Créativité",
+     "Sens des couleurs",
+     "Minutie"
+    ],
+    "etapes": [
+     "Bac général ou STD2A",
+     "DN MADE mode",
+     "Master ou école de mode (sur concours)"
+    ]
+   },
+   {
+    "id": "anim3d",
+    "f": "crea",
+    "g": "comp",
+    "fk": [
+     "dnm",
+     "art"
+    ],
+    "nom": "Animateur·rice 3D",
+    "niveau": "Bac+3 à Bac+5",
+    "resume": "Tu donnes vie à des personnages et des décors pour le cinéma, le jeu vidéo ou la pub.",
+    "missions": [
+     "Modéliser des personnages et décors",
+     "Animer les mouvements",
+     "Travailler avec réalisateurs et graphistes"
+    ],
+    "qualites": [
+     "Créativité",
+     "Patience",
+     "Sens du mouvement"
+    ],
+    "etapes": [
+     "Bac général ou techno",
+     "DN MADE animation ou école spécialisée",
+     "Show reel (démo de tes travaux)"
+    ]
+   },
+   {
+    "id": "journaliste",
+    "f": "crea",
+    "g": "lead",
+    "fk": [
+     "lic"
+    ],
+    "nom": "Journaliste",
+    "niveau": "Bac+3 à Bac+5",
+    "resume": "Tu cherches l'information, tu la vérifies et tu la racontes à l'écrit, à la radio ou en vidéo.",
+    "missions": [
+     "Enquêter et interviewer",
+     "Écrire ou monter des reportages",
+     "Vérifier les sources"
+    ],
+    "qualites": [
+     "Curiosité",
+     "Plume",
+     "Rigueur"
+    ],
+    "etapes": [
+     "Bac général",
+     "Licence puis école de journalisme (sur concours)",
+     "Stages en rédaction"
+    ]
+   },
+   {
+    "id": "cyber",
+    "f": "comp",
+    "g": "orga",
+    "fk": [
+     "but",
+     "ing"
+    ],
+    "nom": "Expert·e en cybersécurité",
+    "niveau": "Bac+3 à Bac+5",
+    "resume": "Tu protèges les systèmes informatiques contre les pirates et les pannes.",
+    "missions": [
+     "Chercher les failles de sécurité",
+     "Surveiller les attaques en temps réel",
+     "Former les équipes aux bons réflexes"
+    ],
+    "qualites": [
+     "Logique",
+     "Curiosité",
+     "Sang-froid"
+    ],
+    "etapes": [
+     "Bac général (maths ou NSI conseillés)",
+     "BUT Réseaux et télécoms ou école d’ingénieurs",
+     "Spécialisation en sécurité"
+    ]
+   },
+   {
+    "id": "environnement",
+    "f": "comp",
+    "g": "fab",
+    "fk": [
+     "bts",
+     "but"
+    ],
+    "nom": "Technicien·ne en environnement",
+    "niveau": "Bac+2 à Bac+3",
+    "resume": "Tu mesures et réduis l'impact des activités humaines sur l'eau, l'air et les sols.",
+    "missions": [
+     "Prélever et analyser des échantillons",
+     "Suivre les rejets des entreprises",
+     "Proposer des solutions écologiques"
+    ],
+    "qualites": [
+     "Rigueur",
+     "Curiosité",
+     "Sens de la nature"
+    ],
+    "etapes": [
+     "Bac général, STL ou pro",
+     "BTS Métiers de l’eau ou BUT Génie biologique",
+     "Possible ensuite : licence pro"
+    ]
+   },
+   {
+    "id": "chercheur",
+    "f": "comp",
+    "g": "crea",
+    "fk": [
+     "lic",
+     "ing"
+    ],
+    "nom": "Chercheur·se",
+    "niveau": "Bac+8",
+    "resume": "Tu explores une question que personne n'a encore résolue : santé, climat, matériaux, espace…",
+    "missions": [
+     "Formuler des hypothèses",
+     "Mener des expériences et des calculs",
+     "Publier et présenter tes résultats"
+    ],
+    "qualites": [
+     "Curiosité",
+     "Persévérance",
+     "Esprit critique"
+    ],
+    "etapes": [
+     "Bac général scientifique",
+     "Licence puis master",
+     "Doctorat (thèse de 3 ans)"
+    ]
+   },
+   {
+    "id": "boulanger",
+    "f": "fab",
+    "g": "crea",
+    "fk": [
+     "cap"
+    ],
+    "nom": "Boulanger·ère-pâtissier·ère",
+    "niveau": "CAP à Bac pro",
+    "resume": "Tu fabriques le pain, les viennoiseries et les gâteaux que les gens mangent chaque jour.",
+    "missions": [
+     "Préparer les pâtes et surveiller la cuisson",
+     "Façonner et décorer les produits",
+     "Accueillir et conseiller les clients"
+    ],
+    "qualites": [
+     "Habileté manuelle",
+     "Endurance",
+     "Sens du goût"
+    ],
+    "etapes": [
+     "CAP Boulanger ou Pâtissier",
+     "Brevet professionnel ou Bac pro",
+     "Souvent en apprentissage"
+    ]
+   },
+   {
+    "id": "plombier",
+    "f": "fab",
+    "g": "orga",
+    "fk": [
+     "cap",
+     "bts"
+    ],
+    "nom": "Plombier·ère-chauffagiste",
+    "niveau": "CAP à Bac+2",
+    "resume": "Tu installes et dépannes l'eau, le chauffage et les énergies renouvelables des logements.",
+    "missions": [
+     "Lire les plans et poser les installations",
+     "Dépanner les fuites et pannes",
+     "Poser pompes à chaleur ou panneaux solaires"
+    ],
+    "qualites": [
+     "Habileté manuelle",
+     "Sens du service",
+     "Logique"
+    ],
+    "etapes": [
+     "CAP Installateur sanitaire ou thermique",
+     "Bac pro TISEC",
+     "Possible ensuite : BTS Fluides, énergies, domotique"
+    ]
+   },
+   {
+    "id": "aero",
+    "f": "fab",
+    "g": "comp",
+    "fk": [
+     "bts"
+    ],
+    "nom": "Technicien·ne de maintenance aéronautique",
+    "niveau": "Bac+2",
+    "resume": "Tu contrôles et répares les avions pour que chaque vol soit sûr.",
+    "missions": [
+     "Inspecter les appareils",
+     "Remplacer les pièces et noter les interventions",
+     "Respecter des règles de sécurité strictes"
+    ],
+    "qualites": [
+     "Rigueur",
+     "Sens des responsabilités",
+     "Habileté manuelle"
+    ],
+    "etapes": [
+     "Bac pro Aéronautique ou bac général",
+     "BTS Maintenance des systèmes (option aéronefs)",
+     "Licences de maintenance (formation continue)"
+    ]
+   },
+   {
+    "id": "paysagiste",
+    "f": "fab",
+    "g": "crea",
+    "fk": [
+     "cap",
+     "bts"
+    ],
+    "nom": "Paysagiste",
+    "niveau": "CAP à Bac+2",
+    "resume": "Tu crées et entretiens parcs, jardins et espaces verts.",
+    "missions": [
+     "Dessiner et planifier un aménagement",
+     "Planter, tailler et entretenir",
+     "Choisir les végétaux selon le sol et le climat"
+    ],
+    "qualites": [
+     "Goût du plein air",
+     "Sens esthétique",
+     "Endurance"
+    ],
+    "etapes": [
+     "CAP Jardinier paysagiste",
+     "Bac pro Aménagements paysagers",
+     "Possible ensuite : BTS Aménagements paysagers"
+    ]
+   },
+   {
+    "id": "psy",
+    "f": "aide",
+    "g": "comp",
+    "fk": [
+     "lic"
+    ],
+    "nom": "Psychologue",
+    "niveau": "Bac+5",
+    "resume": "Tu aides les personnes à comprendre et traverser leurs difficultés psychologiques.",
+    "missions": [
+     "Écouter et mener des entretiens",
+     "Évaluer par des tests ou bilans",
+     "Accompagner dans la durée"
+    ],
+    "qualites": [
+     "Écoute",
+     "Discrétion",
+     "Empathie"
+    ],
+    "etapes": [
+     "Bac général",
+     "Licence de psychologie",
+     "Master de psychologie (titre protégé)"
+    ]
+   },
+   {
+    "id": "assistsocial",
+    "f": "aide",
+    "g": "orga",
+    "fk": [
+     "soc"
+    ],
+    "nom": "Assistant·e social·e",
+    "niveau": "Bac+3",
+    "resume": "Tu accompagnes les personnes en difficulté pour retrouver leurs droits, un logement, un emploi.",
+    "missions": [
+     "Écouter et évaluer la situation",
+     "Monter des dossiers d’aide",
+     "Travailler avec les associations et institutions"
+    ],
+    "qualites": [
+     "Écoute",
+     "Organisation",
+     "Sang-froid"
+    ],
+    "etapes": [
+     "Bac général, ST2S ou pro",
+     "Formation en école de travail social",
+     "Diplôme d’État en 3 ans"
+    ]
+   },
+   {
+    "id": "animateur",
+    "f": "aide",
+    "g": "lead",
+    "fk": [
+     "bts",
+     "but"
+    ],
+    "nom": "Animateur·rice socioculturel·le",
+    "niveau": "Bac+2 à Bac+3",
+    "resume": "Tu organises activités et projets dans une MJC, un quartier ou une maison de retraite.",
+    "missions": [
+     "Imaginer des animations pour tous les âges",
+     "Encadrer les groupes",
+     "Monter les dossiers et budgets"
+    ],
+    "qualites": [
+     "Énergie",
+     "Sens du contact",
+     "Organisation"
+    ],
+    "etapes": [
+     "Bac général, techno ou pro",
+     "BPJEPS, BUT Carrières sociales ou DEJEPS",
+     "Stages ou service civique"
+    ]
+   },
+   {
+    "id": "marketing",
+    "f": "lead",
+    "g": "crea",
+    "fk": [
+     "but",
+     "com"
+    ],
+    "nom": "Responsable marketing digital",
+    "niveau": "Bac+3 à Bac+5",
+    "resume": "Tu fais connaître une marque sur les réseaux, par e-mail et sur le web.",
+    "missions": [
+     "Analyser les audiences et les résultats",
+     "Lancer des campagnes",
+     "Piloter un budget publicitaire"
+    ],
+    "qualites": [
+     "Créativité",
+     "Esprit d’analyse",
+     "Réactivité"
+    ],
+    "etapes": [
+     "Bac général ou STMG",
+     "BUT Techniques de commercialisation ou BTS",
+     "Bachelor ou master en marketing"
+    ]
+   },
+   {
+    "id": "avocat",
+    "f": "lead",
+    "g": "aide",
+    "fk": [
+     "lic"
+    ],
+    "nom": "Avocat·e",
+    "niveau": "Bac+5 puis école",
+    "resume": "Tu conseilles et défends des personnes ou des entreprises dans leurs problèmes juridiques.",
+    "missions": [
+     "Analyser un dossier et chercher les lois",
+     "Rédiger des actes et conclusions",
+     "Plaider devant un tribunal"
+    ],
+    "qualites": [
+     "Éloquence",
+     "Rigueur",
+     "Sens de la justice"
+    ],
+    "etapes": [
+     "Bac général",
+     "Licence puis master de droit",
+     "Examen d’entrée à l’école d’avocats"
+    ]
+   },
+   {
+    "id": "com",
+    "f": "lead",
+    "g": "crea",
+    "fk": [
+     "bts",
+     "but",
+     "com"
+    ],
+    "nom": "Chargé·e de communication",
+    "niveau": "Bac+2 à Bac+5",
+    "resume": "Tu portes l'image d'une entreprise ou d'une association : supports, médias, réseaux, événements.",
+    "missions": [
+     "Définir un message et un plan de communication",
+     "Rédiger et faire créer les supports",
+     "Gérer les relations presse"
+    ],
+    "qualites": [
+     "Plume",
+     "Créativité",
+     "Sens du contact"
+    ],
+    "etapes": [
+     "Bac général ou STMG",
+     "BTS Communication ou BUT Information-communication",
+     "Licence pro ou master"
+    ]
+   },
+   {
+    "id": "paie",
+    "f": "orga",
+    "g": "comp",
+    "fk": [
+     "bts",
+     "but"
+    ],
+    "nom": "Gestionnaire de paie",
+    "niveau": "Bac+2",
+    "resume": "Tu calcules et vérifies les salaires et les cotisations de toute une entreprise.",
+    "missions": [
+     "Établir les bulletins de paie",
+     "Suivre congés et absences",
+     "Appliquer les règles légales"
+    ],
+    "qualites": [
+     "Rigueur",
+     "Discrétion",
+     "Aisance avec les chiffres"
+    ],
+    "etapes": [
+     "Bac STMG ou général",
+     "BTS Gestion de la PME ou BUT Gestion des entreprises",
+     "Formation courte en paie"
+    ]
+   },
+   {
+    "id": "banque",
+    "f": "orga",
+    "g": "lead",
+    "fk": [
+     "bts",
+     "but"
+    ],
+    "nom": "Conseiller·ère bancaire",
+    "niveau": "Bac+2 à Bac+3",
+    "resume": "Tu accompagnes des clients pour leur compte, leurs crédits et leur épargne.",
+    "missions": [
+     "Accueillir et conseiller les clients",
+     "Étudier des demandes de crédit",
+     "Proposer des produits adaptés"
+    ],
+    "qualites": [
+     "Écoute",
+     "Fiabilité",
+     "Aisance avec les chiffres"
+    ],
+    "etapes": [
+     "Bac STMG ou général",
+     "BTS Management commercial ou BUT TC",
+     "Formation en banque ou licence pro"
+    ]
+   },
+   {
+    "id": "controleur",
+    "f": "orga",
+    "g": "lead",
+    "fk": [
+     "lic",
+     "com"
+    ],
+    "nom": "Contrôleur·se de gestion",
+    "niveau": "Bac+5",
+    "resume": "Tu suis les chiffres d'une entreprise pour l'aider à mieux dépenser et décider.",
+    "missions": [
+     "Construire des budgets",
+     "Analyser les écarts",
+     "Présenter des recommandations à la direction"
+    ],
+    "qualites": [
+     "Rigueur",
+     "Esprit d’analyse",
+     "Clarté"
+    ],
+    "etapes": [
+     "Bac général ou STMG",
+     "Licence en gestion ou DCG",
+     "Master CCA ou école de commerce"
+    ]
+   }
 ];
-window.APPFUTUR = { FAM, ORDER, LEVELS, QS, FORM, METIERS };
+const QSL = [
+  { f: "crea", g: "lead", t: "Dessiner, filmer ou écrire des histoires, ça me fait vibrer." },
+  { f: "comp", g: "fab", t: "Je veux comprendre comment marchent les choses : le corps, les planètes, les ordis…" },
+  { f: "fab", g: "crea", t: "Je préfère faire avec mes mains plutôt que rester assis·e." },
+  { f: "aide", g: "orga", t: "Écouter les autres et les aider, c'est mon truc." },
+  { f: "lead", g: "aide", t: "J'aime lancer des projets et embarquer les autres avec moi." },
+  { f: "orga", g: "comp", t: "J'aime quand tout est bien rangé et planifié." },
+  { f: "crea", g: "comp", t: "J'aime imaginer des choses qui n'existent pas encore." },
+  { f: "comp", g: "orga", t: "Résoudre une énigme ou un problème de logique, j'adore." },
+  { f: "fab", g: "comp", t: "Réparer, monter ou bricoler un objet, c'est satisfaisant." },
+  { f: "aide", g: "lead", t: "Expliquer quelque chose à quelqu'un, ça me plaît." },
+  { f: "lead", g: "orga", t: "Prendre des décisions ne me fait pas peur." },
+  { f: "orga", g: "lead", t: "Les chiffres, les tableaux et les listes, ça me rassure." },
+  { f: "crea", g: "orga", t: "Je remarque tout de suite quand une affiche ou un site est bien (ou mal) conçu." },
+  { f: "comp", g: "aide", t: "Je regarde ou je lis des documentaires scientifiques par plaisir." },
+  { f: "fab", g: "aide", t: "Être dehors ou en mouvement toute la journée, ça me convient." },
+  { f: "aide", g: "comp", t: "Mes amis viennent facilement me confier leurs soucis." },
+  { f: "lead", g: "crea", t: "Convaincre quelqu'un avec mon idée, ça m'amuse." },
+  { f: "orga", g: "aide", t: "Je respecte les délais et les consignes." },
+  { f: "crea", g: "aide", t: "Jouer d'un instrument, chanter ou composer, ça compte pour moi." },
+  { f: "comp", g: "fab", t: "J'aime faire des expériences pour vérifier si une idée est vraie." },
+  { f: "fab", g: "crea", t: "Cuisiner, jardiner ou construire quelque chose, c'est un vrai plaisir." },
+  { f: "aide", g: "comp", t: "Je m'intéresse à la santé et au bien-être des gens." },
+  { f: "lead", g: "orga", t: "J'aime organiser des sorties ou des événements pour mon groupe." },
+  { f: "orga", g: "comp", t: "Je vérifie deux fois pour ne pas me tromper." },
+  { f: "crea", g: "fab", t: "J'aime customiser mes vêtements, ma chambre ou mes objets." },
+  { f: "comp", g: "crea", t: "Je me pose souvent la question « pourquoi ? » sur tout." },
+  { f: "fab", g: "orga", t: "J'aime utiliser des outils et des machines." },
+  { f: "aide", g: "lead", t: "Je me sens utile quand je rends service." },
+  { f: "lead", g: "crea", t: "L'idée de monter ma propre activité me tente." },
+  { f: "orga", g: "lead", t: "Gérer un budget ou un planning, ça ne me dérange pas." }
+];
+window.APPFUTUR = { FAM, ORDER, LEVELS, QS, QSL, FORM, METIERS };

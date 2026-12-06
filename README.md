@@ -5,7 +5,7 @@ Appli web mobile d'orientation post-bac (17-18 ans) : questionnaire d'intérêts
 ## Lancer en local
 
 Double-cliquer sur `web/index.html` : il s'ouvre dans le navigateur, sans rien installer.
-La carte utilise Leaflet et les tuiles OpenStreetMap (connexion internet requise).
+La carte utilise Leaflet et le fond CARTO / OpenStreetMap (connexion internet requise ; les serveurs OpenStreetMap refusent les pages ouvertes depuis un fichier local).
 
 ## Données
 

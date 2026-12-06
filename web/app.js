@@ -1,6 +1,7 @@
 (function () {
   'use strict';
-  const { FAM, ORDER, LEVELS, QS, FORM, METIERS } = window.APPFUTUR;
+  const { FAM, ORDER, LEVELS, FORM, METIERS } = window.APPFUTUR;
+  let QS = window.APPFUTUR.QS;
   const app = document.getElementById('app');
   const DEMO = [4, 3, 1, 4, 2, 0, 3, 4, 3, 1, 1, 2];
   const st = { screen: 'home', i: 0, answers: [], name: '', metier: null, fsel: null, favs: [], ville: '', center: null, school: 0 };
@@ -50,8 +51,9 @@
       <h1 class="hero">Trouve ce qui te fait vibrer.</h1>
       <p class="muted" style="font-size:16px">Réponds à 12 questions sur ce que tu aimes. On te montre ton profil, des métiers, les formations post-bac pour y aller, leur coût et les écoles près de chez toi.</p>
       <div class="col"><label for="prenom">Ton prénom (facultatif)</label><input id="prenom" type="text" placeholder="Ex. Inès" value="${esc(st.name)}"></div>
-      <button class="btn" data-a="start">C'est parti</button>
-      <p class="small" style="text-align:center">3 minutes · pas de bonne ou de mauvaise réponse · rien n'est enregistré</p>
+      <button class="btn" data-a="start" data-m="short">Version rapide · 12 questions</button>
+      <button class="btn ghost" data-a="start" data-m="long">Version complète · 30 questions</button>
+      <p class="small" style="text-align:center">3 à 8 minutes · pas de bonne ou de mauvaise réponse · rien n'est enregistré</p>
       <button class="link" data-a="demo">Voir un exemple de résultat</button>
     </section>`;
   }
@@ -142,7 +144,7 @@
       <div id="map" role="region" aria-label="Carte des établissements"></div>
       <div class="col" id="schools">${st.center ? (list.length ? list.map((e, n) => `<button class="school" data-a="school" data-n="${n}" aria-pressed="${st.school === n}"><b>${esc(e.nom)}</b><span>${esc(e.formation || FORM[key].nom)} · ${esc(e.statut)} · ${esc(e.ville)} · ${e.d.toFixed(1)} km</span><span style="font-weight:600;color:#17162B">${e.cout == null ? 'Coût à demander à l’établissement' : eur(e.cout)}</span></button>`).join('') : '<p class="muted">Aucun établissement trouvé pour cette formation autour de ce lieu.</p>') : '<p class="muted">Indique ta ville ou utilise ta position pour voir les écoles les plus proches.</p>'}</div>
       <a class="linkbtn" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(FORM[key].court + ' ' + (st.ville || 'France'))}" target="_blank" rel="noopener">Chercher aussi sur OpenStreetMap ↗</a>
-      <p class="small">${dataInfo.source ? 'Source : ' + esc(dataInfo.source) : ''} Fond de carte © contributeurs OpenStreetMap.</p>
+      <p class="small">${dataInfo.source ? 'Source : ' + esc(dataInfo.source) : ''} Fond de carte © contributeurs OpenStreetMap, © CARTO.</p>
     </section>`;
   }
   function drawMap() {
@@ -152,7 +154,7 @@
     const { list } = nearby();
     const c = st.center || { lat: 46.6, lon: 2.4 };
     map = L.map(el).setView([c.lat, c.lon], st.center ? 11 : 5);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 19, attribution: '© OpenStreetMap © CARTO' }).addTo(map);
     const pts = [];
     if (st.center) { L.circleMarker([c.lat, c.lon], { radius: 8, color: '#17162B', fillColor: '#17162B', fillOpacity: 1 }).addTo(map).bindTooltip('Toi'); pts.push([c.lat, c.lon]); }
     list.forEach((e, n) => {
@@ -187,8 +189,8 @@
     const b = e.target.closest('[data-a]');
     if (!b) return;
     const a = b.dataset.a;
-    if (a === 'start') go('quiz', { i: 0, answers: [] });
-    else if (a === 'demo') go('result', { answers: DEMO.slice(), i: QS.length - 1 });
+    if (a === 'start') { QS = b.dataset.m === 'long' ? window.APPFUTUR.QSL : window.APPFUTUR.QS; go('quiz', { i: 0, answers: [] }); }
+    else if (a === 'demo') { QS = window.APPFUTUR.QS; go('result', { answers: DEMO.slice(), i: QS.length - 1 }); }
     else if (a === 'qback') { if (st.i === 0) go('home'); else { st.i--; render(); } }
     else if (a === 'ans') {
       const v = Number(b.dataset.v);
