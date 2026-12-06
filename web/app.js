@@ -140,11 +140,18 @@
     if (reduced) return;
     const box = document.getElementById('waves');
     if (!box) return;
-    const el = document.createElement('div');
-    el.className = 'wave';
-    el.style.setProperty('--wc', color);
-    box.appendChild(el);
-    setTimeout(() => el.remove(), 2200);
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement('i');
+      const size = 18 + Math.round(Math.random() * 62);
+      const sat = 30 + Math.round(Math.random() * 70);
+      el.className = 'bubble';
+      el.style.cssText = 'left:' + Math.round(Math.random() * 92) + '%;width:' + size + 'px;height:' + size + 'px;' +
+        'background:color-mix(in srgb,' + color + ' ' + sat + '%,#fff);--o:' + (0.28 + Math.random() * 0.45).toFixed(2) +
+        ';--dx:' + Math.round(Math.random() * 80 - 40) + 'px;animation-duration:' + (1.8 + Math.random() * 1.6).toFixed(2) +
+        's;animation-delay:' + Math.round(Math.random() * 450) + 'ms';
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
   }
   function countUp() {
     document.querySelectorAll('[data-count]').forEach((el) => {
