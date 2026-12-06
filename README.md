@@ -16,7 +16,7 @@ Aucune dépendance à installer ; la carte utilise Leaflet et les tuiles OpenStr
 
 - `web/content.js` : questions, familles, métiers et coûts indicatifs de formation (écrits à la main, à valider avec l'ONISEP).
 - `web/data/etablissements.json` : établissements. Actuellement des **données de test fictives** (`"sample": true`).
-- `scripts/build_data.py` : télécharge les données ouvertes ONISEP « Idéo – Actions de formation initiale, enseignement supérieur » sur data.gouv.fr et régénère le fichier ci-dessus. Un premier essai a téléchargé le fichier ONISEP mais n'a extrait aucune formation : les colonnes restent à identifier (voir le journal d'exécution). Les données de test ont été remises en place.
+- `scripts/build_data.py` : télécharge les données ouvertes ONISEP « Idéo – Actions de formation initiale, enseignement supérieur » sur data.gouv.fr et régénère le fichier ci-dessus. Un premier essai a téléchargé le fichier ONISEP et révélé ses colonnes, désormais renseignées dans le script, mais la correction n'a pas encore été exécutée. Les données de test sont en place.
 
 Licence des données ONISEP : ODbL. Il faut citer la source et partager sous la même licence toute base dérivée.
 

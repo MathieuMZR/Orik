@@ -14,16 +14,16 @@ DATASET = "ideo-actions-de-formation-initiale-univers-enseignement-superieur"
 OUT = "web/data/etablissements.json"
 
 # mot-clé (minuscules, sans accent) -> nom logique
-COLS = {
-    "nom": ["libelle lieu", "libelle etablissement", "nom etablissement", "lieu enseignement", "etablissement"],
-    "ville": ["commune", "ville"],
-    "cp": ["code postal", "cp"],
-    "lat": ["latitude", "lat"],
-    "lon": ["longitude", "lon", "lng"],
-    "statut": ["statut", "tutelle"],
-    "formation": ["libelle formation", "intitule", "formation"],
-    "type": ["type de formation", "type formation", "niveau"],
-    "cout": ["cout", "frais", "scolarite"],
+COLS = {  # colonnes réelles du fichier ONISEP (relevées dans le journal du premier essai)
+    "nom": ["ens) libelle"],
+    "ville": ["ens commune"],
+    "cp": ["ens code postal"],
+    "lat": ["ens latitude"],
+    "lon": ["ens longitude"],
+    "statut": ["ens statut"],
+    "formation": ["for) libelle"],
+    "type": ["for type", "for niveau de sortie"],
+    "cout": ["af cout scolarite"],
 }
 CATS = [  # (mots-clés dans le libellé de formation) -> clé de FORM
     (["dn made"], "dnm"), (["bts", "brevet de technicien sup"], "bts"), (["but ", "bachelor universitaire"], "but"),
