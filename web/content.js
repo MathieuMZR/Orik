@@ -35,7 +35,8 @@ const FORM = {
   soc: { nom: 'École de travail social', court: 'Travail social', duree: '3 ans après le bac', pub: [200, 1500], priv: null, note: "Le coût varie selon la région et l'école. Des aides régionales existent." },
   meef: { nom: 'Master MEEF (enseignement)', court: 'Master MEEF', duree: '2 ans après une licence, puis concours', pub: [250, 400], priv: null, note: "Droits d'inscription de l'université publique." },
   com: { nom: 'École de commerce', court: 'École de commerce', duree: '3 à 5 ans après le bac', pub: null, priv: [4000, 15000], note: "L'alternance peut rendre les études gratuites. Demande les frais complets à l'école." },
-  art: { nom: "École d'art et de design", court: 'École d’art', duree: '3 à 5 ans après le bac', pub: [200, 800], priv: [5000, 10000], note: "Les écoles publiques coûtent bien moins cher, mais l'entrée est plus sélective." }
+  art: { nom: "École d'art et de design", court: 'École d’art', duree: '3 à 5 ans après le bac', pub: [200, 800], priv: [5000, 10000], note: "Les écoles publiques coûtent bien moins cher, mais l'entrée est plus sélective." },
+  sante: { nom: 'Études de santé (médecine, pharmacie, kiné…)', court: 'Études de santé', duree: '4 à 11 ans après le bac selon le métier', pub: [170, 280], priv: [5000, 9000], note: "Droits d'inscription universitaires pour la plupart des cursus ; certains instituts (kiné, ergothérapie) sont privés ou régionaux, avec des frais plus élevés." }
 };
 const METIERS = [
   { id: 'graphiste', f: 'crea', g: 'lead', fk: ['dnm', 'but', 'art'], nom: 'Graphiste', niveau: 'Bac+2 à Bac+5', resume: "Tu crées des logos, affiches, sites et visuels pour faire passer un message.", missions: ["Comprendre ce que veut le client", "Dessiner des propositions sur ordinateur", "Préparer les fichiers pour l'impression ou le web"], qualites: ['Créativité', 'Sens du détail', 'Écoute'], etapes: ['Bac général, techno STD2A ou pro', 'DN MADE graphisme ou BUT MMI', 'Stage en agence ou en studio'] },
@@ -590,6 +591,564 @@ const METIERS = [
      "Licence en gestion ou DCG",
      "Master CCA ou école de commerce"
     ]
+   },
+  {
+    "id": "son",
+    "f": "crea",
+    "g": "fab",
+    "fk": [
+     "bts",
+     "lic"
+    ],
+    "nom": "Ingénieur·e du son",
+    "niveau": "Bac+2 à Bac+5",
+    "resume": "Tu enregistres, mixes et règles le son d'un concert, d'un film, d'un jeu ou d'une émission.",
+    "missions": [
+     "Installer micros et matériel",
+     "Enregistrer et mixer les pistes",
+     "Régler le son en direct ou en studio"
+    ],
+    "qualites": [
+     "Oreille fine",
+     "Technique",
+     "Sens du travail en équipe"
+    ],
+    "etapes": [
+     "Bac général ou techno",
+     "BTS Métiers de l’audiovisuel (option métiers du son) ou licence pro",
+     "Stages en studio ou en salle de spectacle"
+    ]
+   },
+   {
+    "id": "uxui",
+    "f": "crea",
+    "g": "comp",
+    "fk": [
+     "dnm",
+     "but"
+    ],
+    "nom": "Designer UX/UI",
+    "niveau": "Bac+3 à Bac+5",
+    "resume": "Tu conçois des applis et des sites faciles à comprendre et agréables à utiliser.",
+    "missions": [
+     "Observer et interroger les utilisateurs",
+     "Dessiner les écrans et le parcours",
+     "Tester et améliorer avec l’équipe"
+    ],
+    "qualites": [
+     "Empathie",
+     "Créativité",
+     "Sens de la logique"
+    ],
+    "etapes": [
+     "Bac général ou STD2A",
+     "BUT MMI ou DN MADE numérique",
+     "Portfolio de projets"
+    ]
+   },
+   {
+    "id": "architecte",
+    "f": "crea",
+    "g": "fab",
+    "fk": [
+     "art",
+     "lic"
+    ],
+    "nom": "Architecte",
+    "niveau": "Bac+5 à Bac+6",
+    "resume": "Tu conçois des bâtiments et tu suis leur construction, en alliant beauté, solidité et usage.",
+    "missions": [
+     "Dessiner plans et maquettes",
+     "Respecter règles et budget",
+     "Suivre le chantier"
+    ],
+    "qualites": [
+     "Imagination",
+     "Sens de l’espace",
+     "Rigueur"
+    ],
+    "etapes": [
+     "Bac général (maths et arts conseillés)",
+     "École nationale supérieure d’architecture (licence, master)",
+     "Habilitation pour exercer en son nom"
+    ]
+   },
+   {
+    "id": "veto",
+    "f": "comp",
+    "g": "aide",
+    "fk": [
+     "sante"
+    ],
+    "nom": "Vétérinaire",
+    "niveau": "Bac+7",
+    "resume": "Tu soignes les animaux de compagnie, d'élevage ou sauvages, et tu conseilles leurs propriétaires.",
+    "missions": [
+     "Examiner et diagnostiquer",
+     "Soigner et opérer",
+     "Conseiller les éleveurs et propriétaires"
+    ],
+    "qualites": [
+     "Sang-froid",
+     "Amour des animaux",
+     "Rigueur"
+    ],
+    "etapes": [
+     "Bac général (SVT, maths ou physique-chimie)",
+     "Classe prépa BCPST ou licence scientifique, puis concours",
+     "École nationale vétérinaire (5 ans)"
+    ]
+   },
+   {
+    "id": "medecin",
+    "f": "comp",
+    "g": "aide",
+    "fk": [
+     "sante"
+    ],
+    "nom": "Médecin",
+    "niveau": "Bac+9 et plus",
+    "resume": "Tu écoutes, diagnostiques et soignes des patients, en cabinet, à l'hôpital ou en spécialiste.",
+    "missions": [
+     "Interroger et examiner les patients",
+     "Établir un diagnostic et un traitement",
+     "Suivre les patients dans la durée"
+    ],
+    "qualites": [
+     "Empathie",
+     "Résistance",
+     "Rigueur"
+    ],
+    "etapes": [
+     "Bac général avec spécialités scientifiques",
+     "Parcours PASS ou LAS en 1re année",
+     "Études de médecine : 9 à 11 ans selon la spécialité"
+    ]
+   },
+   {
+    "id": "pharmacien",
+    "f": "comp",
+    "g": "orga",
+    "fk": [
+     "sante"
+    ],
+    "nom": "Pharmacien·ne",
+    "niveau": "Bac+6 et plus",
+    "resume": "Tu prépares et délivres les médicaments et tu conseilles les patients, en officine, à l'hôpital ou dans l'industrie.",
+    "missions": [
+     "Vérifier les ordonnances",
+     "Conseiller sur les traitements",
+     "Gérer stocks et équipe"
+    ],
+    "qualites": [
+     "Rigueur",
+     "Sens du conseil",
+     "Mémoire"
+    ],
+    "etapes": [
+     "Bac général (chimie, SVT ou maths)",
+     "PASS ou LAS en 1re année",
+     "Études de pharmacie : 6 ans minimum"
+    ]
+   },
+   {
+    "id": "ingenergie",
+    "f": "comp",
+    "g": "fab",
+    "fk": [
+     "ing"
+    ],
+    "nom": "Ingénieur·e en énergie",
+    "niveau": "Bac+5",
+    "resume": "Tu conçois les solutions qui produisent et économisent l'énergie : solaire, éolien, réseaux, bâtiments.",
+    "missions": [
+     "Calculer et modéliser des installations",
+     "Tester des solutions",
+     "Suivre des projets avec des équipes techniques"
+    ],
+    "qualites": [
+     "Esprit scientifique",
+     "Rigueur",
+     "Curiosité"
+    ],
+    "etapes": [
+     "Bac général (maths et physique)",
+     "Prépa ou BUT puis école d’ingénieurs",
+     "Spécialisation énergie ou environnement"
+    ]
+   },
+   {
+    "id": "devjeux",
+    "f": "comp",
+    "g": "crea",
+    "fk": [
+     "but",
+     "ing",
+     "dnm"
+    ],
+    "nom": "Développeur·se de jeux vidéo",
+    "niveau": "Bac+3 à Bac+5",
+    "resume": "Tu programmes le moteur, les règles et les mécaniques d'un jeu.",
+    "missions": [
+     "Coder les mécaniques de jeu",
+     "Corriger les bugs",
+     "Travailler avec graphistes et game designers"
+    ],
+    "qualites": [
+     "Logique",
+     "Passion du jeu",
+     "Esprit d’équipe"
+    ],
+    "etapes": [
+     "Bac général (maths ou NSI)",
+     "BUT Informatique, école de jeu vidéo ou d’ingénieurs",
+     "Projets de jeux personnels (portfolio)"
+    ]
+   },
+   {
+    "id": "cuisinier",
+    "f": "fab",
+    "g": "crea",
+    "fk": [
+     "cap",
+     "bts"
+    ],
+    "nom": "Cuisinier·ère",
+    "niveau": "CAP à Bac+2",
+    "resume": "Tu prépares les plats d'un restaurant, d'une cantine ou d'un traiteur.",
+    "missions": [
+     "Préparer les ingrédients",
+     "Cuisiner et dresser les plats",
+     "Respecter hygiène et sécurité"
+    ],
+    "qualites": [
+     "Endurance",
+     "Créativité",
+     "Esprit d’équipe"
+    ],
+    "etapes": [
+     "CAP Cuisine",
+     "Bac pro Cuisine ou Brevet professionnel",
+     "Possible ensuite : BTS Management en hôtellerie-restauration"
+    ]
+   },
+   {
+    "id": "chantier",
+    "f": "fab",
+    "g": "lead",
+    "fk": [
+     "bts",
+     "but"
+    ],
+    "nom": "Chef·fe de chantier",
+    "niveau": "Bac+2 à Bac+3",
+    "resume": "Tu coordonnes les équipes et le planning d'un chantier de construction ou de rénovation.",
+    "missions": [
+     "Organiser le travail des équipes",
+     "Vérifier qualité et sécurité",
+     "Suivre budget et délais"
+    ],
+    "qualites": [
+     "Leadership",
+     "Organisation",
+     "Sens du concret"
+    ],
+    "etapes": [
+     "Bac STI2D, général ou pro",
+     "BTS Bâtiment ou BUT Génie civil",
+     "Possible ensuite : licence pro ou école d’ingénieurs"
+    ]
+   },
+   {
+    "id": "renouv",
+    "f": "fab",
+    "g": "comp",
+    "fk": [
+     "bts",
+     "but"
+    ],
+    "nom": "Technicien·ne en énergies renouvelables",
+    "niveau": "Bac+2 à Bac+3",
+    "resume": "Tu installes, règles et entretiens panneaux solaires, éoliennes ou pompes à chaleur.",
+    "missions": [
+     "Installer les équipements",
+     "Mesurer et régler le rendement",
+     "Dépanner et entretenir"
+    ],
+    "qualites": [
+     "Habileté manuelle",
+     "Logique",
+     "Sens de la sécurité"
+    ],
+    "etapes": [
+     "Bac STI2D ou pro",
+     "BTS Fluides, énergies, domotique ou BUT Génie thermique et énergie",
+     "Licence pro énergies renouvelables possible"
+    ]
+   },
+   {
+    "id": "coiffeur",
+    "f": "fab",
+    "g": "crea",
+    "fk": [
+     "cap",
+     "bts"
+    ],
+    "nom": "Coiffeur·se",
+    "niveau": "CAP à Bac+2",
+    "resume": "Tu coupes, colores et coiffes, et tu conseilles chaque client selon son style.",
+    "missions": [
+     "Écouter l’envie du client",
+     "Couper, colorer et coiffer",
+     "Conseiller soins et produits"
+    ],
+    "qualites": [
+     "Créativité",
+     "Sens du contact",
+     "Habileté manuelle"
+    ],
+    "etapes": [
+     "CAP Métiers de la coiffure",
+     "Brevet professionnel",
+     "Possible ensuite : BTS Métiers de la coiffure"
+    ]
+   },
+   {
+    "id": "educsport",
+    "f": "aide",
+    "g": "fab",
+    "fk": [
+     "lic"
+    ],
+    "nom": "Éducateur·rice sportif·ve",
+    "niveau": "Bac+2 à Bac+3",
+    "resume": "Tu fais progresser des enfants, des adultes ou des personnes fragiles par le sport.",
+    "missions": [
+     "Préparer et animer les séances",
+     "Veiller à la sécurité",
+     "Motiver et suivre chacun"
+    ],
+    "qualites": [
+     "Énergie",
+     "Pédagogie",
+     "Sens du groupe"
+    ],
+    "etapes": [
+     "Bac général ou techno",
+     "Licence STAPS ou BPJEPS (diplôme d’animateur sportif)",
+     "Stages en club ou structure sportive"
+    ]
+   },
+   {
+    "id": "kine",
+    "f": "aide",
+    "g": "comp",
+    "fk": [
+     "sante"
+    ],
+    "nom": "Kinésithérapeute",
+    "niveau": "Bac+5",
+    "resume": "Tu rééduques des patients après une blessure, une opération ou une maladie, avec des exercices et des soins.",
+    "missions": [
+     "Évaluer les capacités du patient",
+     "Proposer et guider les exercices",
+     "Suivre les progrès"
+    ],
+    "qualites": [
+     "Empathie",
+     "Patience",
+     "Sens du contact"
+    ],
+    "etapes": [
+     "Bac général (SVT ou physique-chimie)",
+     "PASS, LAS ou licence selon l’institut",
+     "Institut de formation en masso-kinésithérapie (4 ans)"
+    ]
+   },
+   {
+    "id": "sagefemme",
+    "f": "aide",
+    "g": "comp",
+    "fk": [
+     "sante"
+    ],
+    "nom": "Sage-femme",
+    "niveau": "Bac+5",
+    "resume": "Tu suis la grossesse, l'accouchement et le début de la vie des bébés et des mamans.",
+    "missions": [
+     "Faire les consultations de suivi",
+     "Accompagner l’accouchement",
+     "Conseiller les jeunes parents"
+    ],
+    "qualites": [
+     "Empathie",
+     "Calme",
+     "Sens des responsabilités"
+    ],
+    "etapes": [
+     "Bac général",
+     "PASS ou LAS en 1re année",
+     "École de sage-femme (5 ans)"
+    ]
+   },
+   {
+    "id": "ortho",
+    "f": "aide",
+    "g": "comp",
+    "fk": [
+     "sante"
+    ],
+    "nom": "Orthophoniste",
+    "niveau": "Bac+5",
+    "resume": "Tu aides les enfants et les adultes qui ont des difficultés de langage, de voix ou de lecture.",
+    "missions": [
+     "Évaluer les difficultés",
+     "Faire des exercices adaptés",
+     "Accompagner familles et enseignants"
+    ],
+    "qualites": [
+     "Patience",
+     "Écoute",
+     "Précision"
+    ],
+    "etapes": [
+     "Bac général",
+     "Admission en centre de formation en orthophonie",
+     "Études en université : 5 ans"
+    ]
+   },
+   {
+    "id": "immo",
+    "f": "lead",
+    "g": "orga",
+    "fk": [
+     "bts"
+    ],
+    "nom": "Agent·e immobilier·ère",
+    "niveau": "Bac+2",
+    "resume": "Tu fais visiter, tu conseilles et tu accompagnes des gens qui achètent, vendent ou louent un logement.",
+    "missions": [
+     "Estimer un bien",
+     "Faire visiter et négocier",
+     "Suivre les démarches jusqu’à la signature"
+    ],
+    "qualites": [
+     "Aisance relationnelle",
+     "Sens du négoce",
+     "Fiabilité"
+    ],
+    "etapes": [
+     "Bac STMG ou général",
+     "BTS Professions immobilières",
+     "Carte professionnelle (conditions de diplôme ou d’expérience)"
+    ]
+   },
+   {
+    "id": "rh",
+    "f": "lead",
+    "g": "aide",
+    "fk": [
+     "lic",
+     "com"
+    ],
+    "nom": "Responsable ressources humaines",
+    "niveau": "Bac+3 à Bac+5",
+    "resume": "Tu recrutes, formes et accompagnes les salarié·e·s d'une entreprise.",
+    "missions": [
+     "Rédiger les offres et mener des entretiens",
+     "Organiser les formations",
+     "Résoudre les conflits et suivre le climat social"
+    ],
+    "qualites": [
+     "Écoute",
+     "Diplomatie",
+     "Organisation"
+    ],
+    "etapes": [
+     "Bac général ou STMG",
+     "Licence ou BUT Gestion",
+     "Master en ressources humaines"
+    ]
+   },
+   {
+    "id": "produit",
+    "f": "lead",
+    "g": "comp",
+    "fk": [
+     "but",
+     "com"
+    ],
+    "nom": "Chef·fe de produit digital",
+    "niveau": "Bac+3 à Bac+5",
+    "resume": "Tu décides ce qu'une appli ou un site doit faire, avec les équipes techniques et design.",
+    "missions": [
+     "Écouter les utilisateurs",
+     "Fixer les priorités",
+     "Coordonner développeurs et designers"
+    ],
+    "qualites": [
+     "Vision",
+     "Esprit d’analyse",
+     "Leadership"
+    ],
+    "etapes": [
+     "Bac général ou STMG",
+     "BUT MMI ou école de commerce",
+     "Master en management du digital"
+    ]
+   },
+   {
+    "id": "juriste",
+    "f": "orga",
+    "g": "lead",
+    "fk": [
+     "lic"
+    ],
+    "nom": "Juriste d’entreprise",
+    "niveau": "Bac+5",
+    "resume": "Tu protèges une entreprise : contrats, litiges, règles à respecter.",
+    "missions": [
+     "Rédiger et relire des contrats",
+     "Conseiller les équipes",
+     "Gérer les litiges"
+    ],
+    "qualites": [
+     "Rigueur",
+     "Esprit d’analyse",
+     "Discrétion"
+    ],
+    "etapes": [
+     "Bac général",
+     "Licence de droit",
+     "Master droit des affaires"
+    ]
+   },
+   {
+    "id": "audit",
+    "f": "orga",
+    "g": "comp",
+    "fk": [
+     "lic",
+     "com"
+    ],
+    "nom": "Auditeur·rice financier·ère",
+    "niveau": "Bac+5",
+    "resume": "Tu vérifies que les comptes d'une entreprise sont exacts et que les règles sont respectées.",
+    "missions": [
+     "Analyser comptes et procédures",
+     "Détecter les erreurs ou les risques",
+     "Rédiger des rapports"
+    ],
+    "qualites": [
+     "Rigueur",
+     "Esprit critique",
+     "Aisance avec les chiffres"
+    ],
+    "etapes": [
+     "Bac STMG ou général",
+     "DCG ou licence",
+     "DSCG ou master, puis expertise comptable"
+    ]
    }
 ];
 const QSL = [
@@ -637,7 +1196,7 @@ const PASSIONS = [
    "event",
    "prof",
    "marketing"
-  ],
+  , "educsport", "veto", "ingenergie"],
   "essai": "Prends le rôle de capitaine ou d’arbitre, ou aide à encadrer une équipe de plus jeunes."
  },
  {
@@ -651,7 +1210,7 @@ const PASSIONS = [
    "infirmier",
    "entrepreneur",
    "prof"
-  ],
+  , "educsport", "kine"],
   "essai": "Prépare un défi (course, trail) en suivant un plan d’entraînement que tu construis toi-même."
  },
  {
@@ -679,7 +1238,7 @@ const PASSIONS = [
    "anim3d",
    "styliste",
    "archi"
-  ],
+  , "architecte", "uxui"],
   "essai": "Fais un portfolio en ligne avec 10 de tes dessins, ou crée l’affiche d’un événement."
  },
  {
@@ -707,7 +1266,7 @@ const PASSIONS = [
    "event",
    "animateur",
    "prof"
-  ],
+  , "son"],
   "essai": "Compose un morceau ou monte un groupe, puis joue pour un événement."
  },
  {
@@ -735,7 +1294,7 @@ const PASSIONS = [
    "marketing",
    "commercial",
    "entrepreneur"
-  ],
+  , "coiffeur"],
   "essai": "Customise des vêtements et essaie de les vendre sur une appli de seconde main."
  },
  {
@@ -749,7 +1308,7 @@ const PASSIONS = [
    "archi",
    "elec",
    "plombier"
-  ],
+  , "chantier"],
   "essai": "Construis un meuble ou un petit objet utile, en suivant un tutoriel."
  },
  {
@@ -763,7 +1322,7 @@ const PASSIONS = [
    "anim3d",
    "cyber",
    "data"
-  ],
+  , "devjeux", "uxui"],
   "essai": "Crée un mini-jeu avec un outil gratuit, ou participe à une « game jam »."
  },
  {
@@ -777,7 +1336,7 @@ const PASSIONS = [
    "cyber",
    "data",
    "chercheur"
-  ],
+  , "uxui"],
   "essai": "Réalise un petit projet (site, appli, bot) et publie-le pour le montrer."
  },
  {
@@ -805,7 +1364,7 @@ const PASSIONS = [
    "aero",
    "cyber",
    "meca"
-  ],
+  , "renouv", "ingenergie"],
   "essai": "Monte un petit circuit ou un robot avec une carte pour débutants."
  },
  {
@@ -819,7 +1378,7 @@ const PASSIONS = [
    "avocat",
    "controleur",
    "chercheur"
-  ],
+  , "produit", "juriste"],
   "essai": "Organise un tournoi ou crée ta propre règle de jeu."
  },
  {
@@ -847,7 +1406,7 @@ const PASSIONS = [
    "paysagiste",
    "labo",
    "animateur"
-  ],
+  , "veto"],
   "essai": "Fais du bénévolat dans un refuge ou une ferme pédagogique."
  },
  {
@@ -875,7 +1434,7 @@ const PASSIONS = [
    "aero",
    "elec",
    "plombier"
-  ],
+  , "renouv"],
   "essai": "Aide à entretenir un véhicule ou rejoins un atelier de réparation."
  },
  {
@@ -889,7 +1448,7 @@ const PASSIONS = [
    "educ",
    "animateur",
    "infirmier"
-  ],
+  , "rh"],
   "essai": "Rejoins une association près de chez toi, ou fais un service civique."
  },
  {
@@ -903,7 +1462,7 @@ const PASSIONS = [
    "assistsocial",
    "educ",
    "banque"
-  ],
+  , "ortho"],
   "essai": "Deviens délégué·e, médiateur·rice ou bénévole d’écoute dans ton établissement."
  },
  {
@@ -917,7 +1476,7 @@ const PASSIONS = [
    "educ",
    "animateur",
    "psy"
-  ],
+  , "sagefemme", "ortho", "educsport"],
   "essai": "Passe le BAFA ou donne des cours de soutien."
  },
  {
@@ -931,7 +1490,7 @@ const PASSIONS = [
    "journaliste",
    "com",
    "marketing"
-  ],
+  , "juriste", "rh"],
   "essai": "Participe à un concours d’éloquence ou à un club de débat."
  },
  {
@@ -945,7 +1504,7 @@ const PASSIONS = [
    "labo",
    "psy",
    "chercheur"
-  ],
+  , "medecin", "pharmacien", "kine", "sagefemme", "ortho"],
   "essai": "Passe le PSC1 (premiers secours) ou aide à une collecte de sang."
  },
  {
@@ -959,7 +1518,7 @@ const PASSIONS = [
    "entrepreneur",
    "event",
    "animateur"
-  ],
+  , "cuisinier"],
   "essai": "Prépare un repas pour 10 personnes, ou vends tes gâteaux à un événement."
  },
  {
@@ -987,7 +1546,7 @@ const PASSIONS = [
    "com",
    "marketing",
    "animateur"
-  ],
+  , "produit"],
   "essai": "Prends en charge un événement (budget, planning, invitations) du début à la fin."
  },
  {
@@ -1001,7 +1560,7 @@ const PASSIONS = [
    "controleur",
    "entrepreneur",
    "compta"
-  ],
+  , "audit", "juriste"],
   "essai": "Suis un portefeuille fictif ou monte un mini-projet avec un budget."
  },
  {
@@ -1015,7 +1574,7 @@ const PASSIONS = [
    "compta",
    "gestion",
    "paie"
-  ],
+  , "audit"],
   "essai": "Catalogue ta collection dans un tableur et trouve un système de classement."
  },
  {
@@ -1029,7 +1588,7 @@ const PASSIONS = [
    "entrepreneur",
    "marketing",
    "banque"
-  ],
+  , "immo"],
   "essai": "Tiens un stand à une brocante ou à un marché de lycée."
  },
  {
@@ -1043,7 +1602,7 @@ const PASSIONS = [
    "chercheur",
    "environnement",
    "data"
-  ],
+  , "pharmacien", "ingenergie"],
   "essai": "Monte une expérience pour une fête de la science, ou rejoins un club sciences."
  }
 ];
