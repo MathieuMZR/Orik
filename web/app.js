@@ -41,7 +41,54 @@
     const p = pct();
     return METIERS.map((m) => ({ m, match: Math.round(0.7 * p[m.f] + 0.3 * p[m.g]) })).sort((a, b) => b.match - a.match).slice(0, 6);
   }
-  const go = (screen, extra) => { Object.assign(st, extra || {}, { screen }); render(); window.scrollTo(0, 0); };
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let busy = false;
+  function band(c1, c2, label, mid) {
+    if (reduced) { mid(); return; }
+    busy = true;
+    const w = document.createElement('div');
+    w.className = 'wipe';
+    w.innerHTML = '<i style="background:' + c1 + '"></i><i style="background:' + c2 + '"><b>' + esc(label) + '</b></i>';
+    document.body.appendChild(w);
+    setTimeout(mid, 340);
+    setTimeout(() => { w.remove(); busy = false; }, 760);
+  }
+  function bandFor(screen) {
+    if (screen === 'quiz') return ['#5B3DF5', '#FFE6DA', 'C’est parti !'];
+    if (screen === 'result') {
+      const p = pct(); const k = ORDER.slice().sort((a, b) => p[b] - p[a])[0];
+      return [FAM[k].color, FAM[k].bg, 'Ton profil'];
+    }
+    if (screen === 'fiche') { const m = cur(); return [FAM[m.f].color, FAM[m.f].bg, m.nom]; }
+    if (screen === 'ecoles') return ['#1E9E5A', '#DDF5E8', 'Près de chez toi'];
+    return ['#17162B', '#FFFBF4', 'AppFutur'];
+  }
+  const go = (screen, extra) => {
+    if (busy) return;
+    Object.assign(st, extra || {}, { screen });
+    const [c1, c2, label] = bandFor(screen);
+    band(c1, c2, label, () => { render(); window.scrollTo(0, 0); });
+  };
+  const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* ignoré */ } };
+  function countUp() {
+    document.querySelectorAll('[data-count]').forEach((el) => {
+      const n = Number(el.dataset.count); const t0 = performance.now();
+      const step = (t) => { const k = Math.min(1, (t - t0) / 800); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + '%'; if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
+  function confetti() {
+    if (reduced) return;
+    const cols = ['#5B3DF5', '#E5487A', '#FF7A45', '#1E9E5A', '#E09B00', '#1A8FB3'];
+    const box = document.createElement('div'); box.className = 'confetti';
+    for (let i = 0; i < 36; i++) {
+      const s = document.createElement('s');
+      s.style.cssText = 'left:' + Math.round(Math.random() * 100) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + Math.round(Math.random() * 300) + 'ms;--dx:' + Math.round(Math.random() * 120 - 60) + 'px;--r:' + Math.round(Math.random() * 720 - 360) + 'deg';
+      box.appendChild(s);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 2400);
+  }
   const cur = () => METIERS.find((m) => m.id === st.metier) || ranked()[0].m;
 
   function home() {
@@ -76,8 +123,8 @@
     return `<section class="screen">
       <div class="top" style="background:${top.bg}"><b style="font-size:14px">${st.name.trim() ? 'Bravo ' + esc(st.name.trim()) + ' !' : 'Bravo !'}</b>
         <p class="muted">Ton profil</p><h2>${top.titre} &amp; ${second.nom.toLowerCase()}</h2><p style="line-height:1.5">${top.desc}</p></div>
-      <div class="col" style="gap:12px"><h3>Tes centres d'intérêt</h3>${sorted.map((k) => `<div class="bar"><span>${FAM[k].nom}</span><div><b style="width:${p[k]}%;background:${FAM[k].color}"></b></div><span>${p[k]}%</span></div>`).join('')}</div>
-      <div class="col"><h3>Des métiers pour toi</h3>${r.map((x) => `<button class="card" data-a="metier" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}">${x.match}%</span></button>`).join('')}</div>
+      <div class="col" style="gap:12px"><h3>Tes centres d'intérêt</h3>${sorted.map((k) => `<div class="bar"><span>${FAM[k].nom}</span><div><b style="width:${p[k]}%;background:${FAM[k].color};animation-delay:${ORDER.indexOf(k) * 90}ms"></b></div><span data-count="${p[k]}">${p[k]}%</span></div>`).join('')}</div>
+      <div class="col"><h3>Des métiers pour toi</h3>${r.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="animation-delay:${n * 70}ms" data-a="metier" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}" data-count="${x.match}">${x.match}%</span></button>`).join('')}</div>
       <div class="col"><h3>Des formations à explorer</h3><div class="wrap">${fl.map((k) => `<span class="tag">${FORM[k].court}</span>`).join('')}</div></div>
       <button class="btn violet" data-a="ecoles-r">Trouver des écoles près de chez moi</button>
       <button class="btn ghost" data-a="restart">Refaire le test</button>
@@ -147,6 +194,22 @@
       <p class="small">${dataInfo.source ? 'Source : ' + esc(dataInfo.source) : ''} Fond de carte © Esri.</p>
     </section>`;
   }
+  let pins = [];
+  const pinIcon = (n, sel) => L.divIcon({ className: 'pin' + (sel ? ' sel' : ''), html: '<span>' + n + '</span>', iconSize: sel ? [46, 46] : [28, 28], iconAnchor: sel ? [23, 23] : [14, 14] });
+  function refreshPins() {
+    pins.forEach((mk, n) => { mk.setIcon(pinIcon(n + 1, st.school === n)); mk.setZIndexOffset(st.school === n ? 1000 : 0); });
+  }
+  function selectSchool(n, fromMap) {
+    st.school = n;
+    document.querySelectorAll('.school').forEach((el) => el.setAttribute('aria-pressed', String(Number(el.dataset.n) === n)));
+    const e = nearby().list[n];
+    if (!map || !e) return;
+    refreshPins();
+    const el = document.getElementById('map');
+    if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    map.flyTo([e.lat, e.lon], 15, { duration: reduced ? 0 : 0.9 });
+    buzz(12);
+  }
   function drawMap() {
     const el = document.getElementById('map');
     if (!el || typeof L === 'undefined') { if (el) el.textContent = 'La carte est indisponible hors connexion.'; return; }
@@ -156,12 +219,13 @@
     map = L.map(el).setView([c.lat, c.lon], st.center ? 11 : 5);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles © Esri' }).addTo(map);
     const pts = [];
-    if (st.center) { L.circleMarker([c.lat, c.lon], { radius: 8, color: '#17162B', fillColor: '#17162B', fillOpacity: 1 }).addTo(map).bindTooltip('Toi'); pts.push([c.lat, c.lon]); }
-    list.forEach((e, n) => {
-      const mk = L.circleMarker([e.lat, e.lon], { radius: st.school === n ? 11 : 8, color: '#fff', weight: 2, fillColor: st.school === n ? '#5B3DF5' : '#E5487A', fillOpacity: 1 }).addTo(map);
-      mk.bindTooltip(String(n + 1) + ' · ' + e.nom);
-      mk.on('click', () => { st.school = n; render(); });
+    if (st.center) { L.circleMarker([c.lat, c.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#17162B', fillOpacity: 1 }).addTo(map).bindTooltip('Toi'); pts.push([c.lat, c.lon]); }
+    pins = list.map((e, n) => {
+      const mk = L.marker([e.lat, e.lon], { icon: pinIcon(n + 1, st.school === n), zIndexOffset: st.school === n ? 1000 : 0, keyboard: false }).addTo(map);
+      mk.bindTooltip(e.nom);
+      mk.on('click', () => selectSchool(n, true));
       pts.push([e.lat, e.lon]);
+      return mk;
     });
     if (pts.length > 1) map.fitBounds(pts, { padding: [30, 30], maxZoom: 13 });
   }
@@ -174,10 +238,16 @@
     st.school = 0;
   }
 
+  let lastKey = '';
   function render() {
     const views = { home, quiz, result: results, fiche, ecoles };
+    const key = st.screen + (st.screen === 'quiz' ? ':' + st.i : '');
+    const changed = key !== lastKey;
+    lastKey = key;
     app.innerHTML = views[st.screen]();
+    if (changed && app.firstElementChild) app.firstElementChild.classList.add('enter');
     if (st.screen === 'ecoles') drawMap();
+    if (st.screen === 'result' && changed) { countUp(); setTimeout(confetti, 450); }
   }
 
   app.addEventListener('input', (e) => {
@@ -189,13 +259,22 @@
     const b = e.target.closest('[data-a]');
     if (!b) return;
     const a = b.dataset.a;
+    if (a !== 'ans' && a !== 'school') buzz(8);
     if (a === 'start') { QS = b.dataset.m === 'long' ? window.APPFUTUR.QSL : window.APPFUTUR.QS; go('quiz', { i: 0, answers: [] }); }
     else if (a === 'demo') { QS = window.APPFUTUR.QS; go('result', { answers: DEMO.slice(), i: QS.length - 1 }); }
     else if (a === 'qback') { if (st.i === 0) go('home'); else { st.i--; render(); } }
     else if (a === 'ans') {
+      if (busy) return;
+      busy = true;
       const v = Number(b.dataset.v);
+      b.setAttribute('aria-pressed', 'true');
+      b.classList.add('pop');
+      buzz(v >= 3 ? [10, 30, 10] : 10);
       st.answers = st.answers.slice(0, st.i); st.answers.push(v);
-      if (st.answers.length >= QS.length) go('result'); else { st.i++; render(); window.scrollTo(0, 0); }
+      setTimeout(() => {
+        busy = false;
+        if (st.answers.length >= QS.length) go('result'); else { st.i++; render(); window.scrollTo(0, 0); }
+      }, 300);
     }
     else if (a === 'metier') go('fiche', { metier: b.dataset.id, fsel: null });
     else if (a === 'toresults') go('result');
@@ -206,11 +285,22 @@
     else if (a === 'ecoles-f') go('ecoles', { school: 0, back: 'fiche' });
     else if (a === 'ebback') go(st.back === 'fiche' ? 'fiche' : 'result');
     else if (a === 'search') { locate(); render(); }
-    else if (a === 'school') { st.school = Number(b.dataset.n); render(); }
+    else if (a === 'school') selectSchool(Number(b.dataset.n), false);
     else if (a === 'geo') {
       if (!navigator.geolocation) return alert('La géolocalisation n’est pas disponible sur cet appareil.');
       navigator.geolocation.getCurrentPosition((p) => { st.center = { lat: p.coords.latitude, lon: p.coords.longitude }; st.ville = 'ma position'; st.school = 0; render(); }, () => alert('Position refusée. Tape ta ville à la place.'));
     }
+  });
+  app.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.btn,.opt,.chip,.card,.school,.icon,.tile,.linkbtn');
+    if (!b || reduced) return;
+    const r = b.getBoundingClientRect();
+    const s = document.createElement('i');
+    s.className = 'rip';
+    s.style.left = (e.clientX - r.left) + 'px';
+    s.style.top = (e.clientY - r.top) + 'px';
+    b.appendChild(s);
+    setTimeout(() => s.remove(), 600);
   });
   render();
 })();
