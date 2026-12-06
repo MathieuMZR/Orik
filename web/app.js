@@ -15,6 +15,7 @@
     dataInfo = { sample: !!d.sample, source: d.source || '' };
   })();
 
+  const BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"></path></svg>';
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const eur = (a) => (a === 0 ? 'Gratuit' : '≈ ' + num(a) + ' €/an');
@@ -107,7 +108,7 @@
   function quiz() {
     const q = QS[st.i];
     return `<section class="screen">
-      <div class="row"><button class="icon" data-a="qback" aria-label="Question précédente">←</button>
+      <div class="row"><button class="icon back" data-a="qback" aria-label="Question précédente">${BACK}</button>
         <div class="progress"><b style="width:${Math.round((st.i / QS.length) * 100)}%"></b></div><b>${st.i + 1}/${QS.length}</b></div>
       <div class="qcard" style="background:${FAM[q.f].bg}"><span class="pill">Question ${st.i + 1}</span><h2>${esc(q.t)}</h2><p class="muted">Dans quelle mesure ça te ressemble ?</p></div>
       <div class="col" style="gap:8px">${LEVELS.map((l, v) => `<button class="opt" data-a="ans" data-v="${v}" aria-pressed="${st.answers[st.i] === v}">${l}</button>`).join('')}</div>
@@ -120,8 +121,10 @@
     const r = ranked();
     const fl = [];
     r.forEach((x) => x.m.fk.forEach((k) => { if (!fl.includes(k)) fl.push(k); }));
-    return `<section class="screen">
-      <div class="top" style="background:${top.bg}"><b style="font-size:14px">${st.name.trim() ? 'Bravo ' + esc(st.name.trim()) + ' !' : 'Bravo !'}</b>
+    const bubbles = [[18, 8, 70, 0, 7], [70, 14, 46, 1.2, 6], [84, 58, 90, 0.5, 9], [8, 62, 54, 2, 8], [44, 76, 34, 0.8, 5], [58, 38, 22, 1.6, 6]]
+      .map((b) => `<i class="bub" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}px;height:${b[2]}px;animation-duration:${b[4]}s;animation-delay:-${b[3]}s;background:${b[2] > 50 ? top.color + '33' : 'rgba(255,255,255,.65)'}"></i>`).join('');
+    return `<section class="screen" style="--oc:${top.color}">
+      <div class="top" style="background:${top.bg}">${bubbles}<b style="font-size:14px">${st.name.trim() ? 'Bravo ' + esc(st.name.trim()) + ' !' : 'Bravo !'}</b>
         <p class="muted">Ton profil</p><h2>${top.titre} &amp; ${second.nom.toLowerCase()}</h2><p style="line-height:1.5">${top.desc}</p></div>
       <div class="col" style="gap:12px"><h3>Tes centres d'intérêt</h3>${sorted.map((k) => `<div class="bar"><span>${FAM[k].nom}</span><div><b style="width:${p[k]}%;background:${FAM[k].color};animation-delay:${ORDER.indexOf(k) * 90}ms"></b></div><span data-count="${p[k]}">${p[k]}%</span></div>`).join('')}</div>
       <div class="col"><h3>Des métiers pour toi</h3>${r.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="animation-delay:${n * 70}ms" data-a="metier" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}" data-count="${x.match}">${x.match}%</span></button>`).join('')}</div>
@@ -150,7 +153,7 @@
     const fav = st.favs.includes(m.id);
     return `<section>
       <div class="head" style="background:${f.bg}">
-        <div class="row" style="justify-content:space-between"><button class="icon" data-a="toresults" aria-label="Retour aux résultats">←</button>
+        <div class="row" style="justify-content:space-between"><button class="icon back" data-a="toresults" aria-label="Retour aux résultats">${BACK}</button>
         <button class="icon" data-a="fav" aria-pressed="${fav}" aria-label="${fav ? 'Retirer de mes pistes' : 'Ajouter à mes pistes'}" style="color:#D6336C">${fav ? '♥' : '♡'}</button></div>
         <span class="pill">${f.nom}</span><h2>${m.nom}</h2><p style="line-height:1.5">${m.resume}</p>
         <div class="facts"><div><small>Niveau d'études</small><b>${m.niveau}</b></div><div><small>Salaire débutant</small><b>[À compléter]</b></div></div></div>
@@ -182,7 +185,7 @@
     const m = cur();
     const { key, list } = nearby();
     return `<section class="screen">
-      <div class="row"><button class="icon" data-a="ebback" aria-label="Retour">←</button><h2 style="font-size:26px;line-height:1.1">Écoles près de chez toi</h2></div>
+      <div class="row"><button class="icon back" data-a="ebback" aria-label="Retour">${BACK}</button><h2 style="font-size:26px;line-height:1.1">Écoles près de chez toi</h2></div>
       ${dataInfo.sample ? `<div class="notice"><b>Données de test.</b> Ces établissements sont des exemples. La vraie liste sera chargée depuis les données officielles de l'ONISEP.</div>` : ''}
       <div class="col" style="gap:6px"><label for="ville">Ta ville ou ton code postal</label>
         <div class="row"><input id="ville" type="text" placeholder="Ex. Lyon ou 69003" value="${esc(st.ville)}"><button class="btn" data-a="search" style="min-height:48px;border-radius:16px">Chercher</button></div>
