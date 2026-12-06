@@ -177,9 +177,8 @@ h3{letter-spacing:-.01em}
 
 /* ---- Vagues de passion, arrivée des questions ---- */
 .waves{position:fixed;top:0;bottom:0;left:50%;width:min(480px,100%);transform:translateX(-50%);overflow:hidden;pointer-events:none;z-index:0}
-.wave{position:absolute;left:0;right:0;bottom:0;height:120%;transform:translateY(100%);animation:waveup 1.7s cubic-bezier(.45,.05,.3,1) forwards}
-.wave::before{content:"";position:absolute;left:-15%;right:-15%;top:-60px;height:120px;background:inherit;border-radius:50%}
-@keyframes waveup{to{transform:translateY(-125%)}}
+.wave{position:absolute;left:0;right:0;bottom:0;height:55%;transform:translateY(100%);opacity:0;background:linear-gradient(to top,color-mix(in srgb,var(--wc) 26%,transparent),color-mix(in srgb,var(--wc) 10%,transparent) 60%,transparent);animation:waveup 1.9s cubic-bezier(.4,0,.4,1) forwards}
+@keyframes waveup{0%{transform:translateY(100%);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(-190%);opacity:0}}
 .qin{animation:qcardin .6s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes qcardin{from{opacity:0;transform:translateX(70px) rotate(4deg) scale(.9)}to{opacity:1;transform:none}}
 .qtxt{animation:qtxtin .5s cubic-bezier(.2,.9,.3,1) both}
