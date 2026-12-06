@@ -93,16 +93,20 @@
   const cur = () => METIERS.find((m) => m.id === st.metier) || ranked()[0].m;
 
   function home() {
-    return `<section class="screen">
-      <div class="logo"><i></i>AppFutur</div>
-      <div class="tiles">${ORDER.map((k) => `<div class="tile" style="background:${FAM[k].bg}">${FAM[k].nom}</div>`).join('')}</div>
-      <h1 class="hero">Trouve ce qui te fait vibrer.</h1>
-      <p class="muted" style="font-size:16px">Réponds à 12 questions sur ce que tu aimes. On te montre ton profil, des métiers, les formations post-bac pour y aller, leur coût et les écoles près de chez toi.</p>
-      <div class="col"><label for="prenom">Ton prénom (facultatif)</label><input id="prenom" type="text" placeholder="Ex. Inès" value="${esc(st.name)}"></div>
-      <button class="btn" data-a="start" data-m="short">Version rapide · 12 questions</button>
-      <button class="btn ghost" data-a="start" data-m="long">Version complète · 30 questions</button>
-      <p class="small" style="text-align:center">3 à 8 minutes · pas de bonne ou de mauvaise réponse · rien n'est enregistré</p>
-      <button class="link" data-a="demo">Voir un exemple de résultat</button>
+    const words = 'Trouve ce qui te fait'.split(' ').map((w, n) => `<span class="w" style="animation-delay:${420 + n * 70}ms">${w}</span>`).join(' ');
+    const bubs = [[6, 4, 90, '#FFE6DA', 0], [78, 10, 120, '#E6E1FF', 1.5], [70, 62, 80, '#DDF5E8', 0.7], [-4, 70, 110, '#FFE0EA', 2.2]]
+      .map((b) => `<i class="bub soft" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}px;height:${b[2]}px;background:${b[3]};animation-duration:${9 + b[4]}s;animation-delay:-${b[4]}s"></i>`).join('');
+    return `<section class="screen home">
+      <div class="bubs" aria-hidden="true">${bubs}</div>
+      <div class="logo drop"><i></i>AppFutur</div>
+      <div class="tiles">${ORDER.map((k, n) => `<div class="tile pop-in" style="background:${FAM[k].bg};animation-delay:${120 + n * 80}ms,${900 + n * 200}ms"><span class="dot" style="background:${FAM[k].color}"></span>${FAM[k].nom}</div>`).join('')}</div>
+      <h1 class="hero" aria-label="Trouve ce qui te fait vibrer.">${words} <span class="w vib" style="animation-delay:${420 + 5 * 70}ms">vibrer.</span></h1>
+      <p class="muted up" style="font-size:16px;animation-delay:900ms">Réponds à 12 ou 30 questions sur ce que tu aimes. On te montre ton profil, des métiers, les formations post-bac pour y aller, leur coût et les écoles près de chez toi.</p>
+      <div class="col up" style="animation-delay:1000ms"><label for="prenom">Ton prénom (facultatif)</label><input id="prenom" type="text" placeholder="Ex. Inès" value="${esc(st.name)}"></div>
+      <button class="btn shine up" style="animation-delay:1100ms" data-a="start" data-m="short">Version rapide · 12 questions</button>
+      <button class="btn ghost up" style="animation-delay:1180ms" data-a="start" data-m="long">Version complète · 30 questions</button>
+      <p class="small up" style="text-align:center;animation-delay:1250ms">3 à 8 minutes · pas de bonne ou de mauvaise réponse · rien n'est enregistré</p>
+      <button class="link up" style="animation-delay:1300ms" data-a="demo">Voir un exemple de résultat</button>
     </section>`;
   }
   function quiz() {
@@ -241,9 +245,18 @@
     st.school = 0;
   }
 
+  function ctxColor() {
+    try {
+      if (st.screen === 'quiz') return FAM[QS[Math.min(st.i, QS.length - 1)].f].color;
+      if (st.screen === 'result') { const p = pct(); return FAM[ORDER.slice().sort((a, b) => p[b] - p[a])[0]].color; }
+      if (st.screen === 'fiche' || st.screen === 'ecoles') return FAM[cur().f].color;
+    } catch (e) { /* couleur par défaut */ }
+    return '#5B3DF5';
+  }
   let lastKey = '';
   function render() {
     const views = { home, quiz, result: results, fiche, ecoles };
+    document.documentElement.style.setProperty('--ctx', ctxColor());
     const key = st.screen + (st.screen === 'quiz' ? ':' + st.i : '');
     const changed = key !== lastKey;
     lastKey = key;
@@ -258,9 +271,16 @@
     if (e.target.id === 'ville') st.ville = e.target.value;
   });
   app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'ville') { locate(); render(); } });
+  let acting = false;
   app.addEventListener('click', (e) => {
     const b = e.target.closest('[data-a]');
-    if (!b) return;
+    if (!b || acting) return;
+    if (reduced || b.dataset.a === 'ans') { act(b); return; }
+    acting = true;
+    // petit délai : l'onde et le rebond du bouton ont le temps de se jouer avant le changement d'écran
+    setTimeout(() => { acting = false; act(b); }, 150);
+  });
+  function act(b) {
     const a = b.dataset.a;
     if (a !== 'ans' && a !== 'school') buzz(8);
     if (a === 'start') { QS = b.dataset.m === 'long' ? window.APPFUTUR.QSL : window.APPFUTUR.QS; go('quiz', { i: 0, answers: [] }); }
@@ -293,17 +313,24 @@
       if (!navigator.geolocation) return alert('La géolocalisation n’est pas disponible sur cet appareil.');
       navigator.geolocation.getCurrentPosition((p) => { st.center = { lat: p.coords.latitude, lon: p.coords.longitude }; st.ville = 'ma position'; st.school = 0; render(); }, () => alert('Position refusée. Tape ta ville à la place.'));
     }
-  });
+  }
+  const PRESS = 'button,.linkbtn,.tile,.card,.school';
   app.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest('.btn,.opt,.chip,.card,.school,.icon,.tile,.linkbtn');
-    if (!b || reduced) return;
+    const b = e.target.closest(PRESS);
+    if (!b) return;
+    b.classList.add('down');
+    if (reduced) return;
     const r = b.getBoundingClientRect();
     const s = document.createElement('i');
     s.className = 'rip';
     s.style.left = (e.clientX - r.left) + 'px';
     s.style.top = (e.clientY - r.top) + 'px';
     b.appendChild(s);
-    setTimeout(() => s.remove(), 600);
+    setTimeout(() => s.remove(), 700);
   });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => app.addEventListener(ev, (e) => {
+    const b = e.target.closest && e.target.closest(PRESS);
+    if (b) b.classList.remove('down');
+  }, true));
   render();
 })();

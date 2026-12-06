@@ -64,12 +64,11 @@ html{background:radial-gradient(1200px 600px at 20% -10%,#E6E1FF 0,transparent 6
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #app>.enter{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
 button,.linkbtn,.card,.school{transition:transform .35s cubic-bezier(.3,1.7,.5,1),box-shadow .15s ease,background-color .15s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;overflow:hidden;user-select:none}
-button:active,.linkbtn:active,.school:active{transition-duration:.08s}
-.btn:active,.opt:active,.chip:active,.card:active,.school:active,.icon:active,.linkbtn:active{transform:scale(.93)}
+.down{transform:scale(.92)!important;transition-duration:.08s!important}
 .btn{box-shadow:0 10px 24px -12px rgba(23,22,43,.55)}
 .btn.violet{box-shadow:0 10px 24px -10px rgba(91,61,245,.7)}
 .btn.ghost{box-shadow:none}
-.hero{background:linear-gradient(100deg,#17162B 0,#5B3DF5 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{}
 .logo i{background:linear-gradient(135deg,#5B3DF5,#E5487A);box-shadow:0 8px 16px -6px rgba(91,61,245,.6)}
 .qcard{box-shadow:inset 0 0 0 1px rgba(23,22,43,.06)}
 .opt{box-shadow:0 1px 0 #E2DED3}
@@ -87,9 +86,8 @@ h3{letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){#app>*,.progress b,.bar b{animation:none;transition:none}}
 
 /* ---- Toucher : ondes, transitions, pop, confettis ---- */
-.rip{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:rgba(91,61,245,.35);pointer-events:none;animation:rip .55s ease-out forwards}
-.btn .rip{background:rgba(255,255,255,.45)}
-@keyframes rip{to{transform:scale(22);opacity:0}}
+.rip{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:color-mix(in srgb,var(--ctx,#5B3DF5) 55%,#fff);opacity:.6;pointer-events:none;animation:rip .6s ease-out forwards;z-index:0}
+@keyframes rip{to{transform:scale(26);opacity:0}}
 .opt.pop{animation:pop .3s cubic-bezier(.3,1.7,.5,1)}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
 .wipe{position:fixed;inset:0;z-index:1000;overflow:hidden}
@@ -101,8 +99,8 @@ h3{letter-spacing:-.01em}
 .bar b{animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes grow{from{width:0}}
 .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.card.best.down{transform:scale(.97)!important}
 .card.best{box-shadow:0 0 0 2px var(--oc,#5B3DF5),0 0 14px 2px color-mix(in srgb,var(--oc,#5B3DF5) 35%,transparent);animation:fadein .45s both,glow 2.2s .6s ease-in-out infinite;transform:none}
-.card.best:active{transform:none}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @keyframes glow{0%,100%{box-shadow:0 0 0 2px var(--oc,#5B3DF5),0 0 10px 1px color-mix(in srgb,var(--oc,#5B3DF5) 30%,transparent)}50%{box-shadow:0 0 0 2px var(--oc,#5B3DF5),0 0 26px 7px color-mix(in srgb,var(--oc,#5B3DF5) 55%,transparent)}}
 .icon[aria-pressed=true]{animation:heart .45s cubic-bezier(.3,1.7,.5,1)}
@@ -129,3 +127,27 @@ h3{letter-spacing:-.01em}
 @keyframes floaty{0%{transform:translate(0,0) scale(1)}25%{transform:translate(14px,-18px) scale(1.12)}50%{transform:translate(-10px,-30px) scale(.92)}75%{transform:translate(-16px,-8px) scale(1.08)}100%{transform:translate(0,0) scale(1)}}
 .icon.back{background:#17162B;border-color:#17162B;color:#fff;width:48px;height:48px;border-radius:50%;box-shadow:0 8px 18px -8px rgba(23,22,43,.6)}
 @media (prefers-reduced-motion:reduce){.bub{animation:none}}
+
+/* ---- Accueil animé ---- */
+.screen.home{position:relative;overflow:hidden}
+.screen.home>*:not(.bubs){position:relative;z-index:1}
+.bubs{position:absolute;inset:0;z-index:0;pointer-events:none}
+.bub.soft{opacity:.7;filter:blur(2px)}
+.drop{animation:dropin .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes dropin{from{opacity:0;transform:translateY(-24px) scale(.9)}to{opacity:1;transform:none}}
+.pop-in{animation:tilein .6s cubic-bezier(.3,1.6,.5,1) both,bob 4.5s ease-in-out infinite;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:6px}
+.tile{padding:10px 12px}
+.tile .dot{width:10px;height:10px;border-radius:50%;display:block}
+@keyframes tilein{from{opacity:0;transform:translateY(20px) scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+.hero{display:block}
+.hero .w{display:inline-block;animation:wordin .6s cubic-bezier(.2,.9,.3,1.2) both;color:#17162B;-webkit-text-fill-color:#17162B}
+.hero .w.vib{background:linear-gradient(100deg,#5B3DF5,#E5487A,#FF7A45,#5B3DF5);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:wordin .6s cubic-bezier(.2,.9,.3,1.2) both,flow 4s linear infinite}
+@keyframes wordin{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes flow{to{background-position:300% 0}}
+.up{animation:upin .6s cubic-bezier(.2,.9,.3,1) both}
+@keyframes upin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.btn.shine{position:relative;overflow:hidden}
+.btn.shine::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 3.2s 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%{left:-60%}35%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.drop,.pop-in,.hero .w,.up,.btn.shine::after{animation:none!important}}
