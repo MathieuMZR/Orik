@@ -1,0 +1,11 @@
+{
+  "name": "orik",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orik : trouve ta voie après le bac",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}
