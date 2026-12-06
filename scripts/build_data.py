@@ -67,8 +67,10 @@ def main():
         sys.exit("Aucune ressource CSV trouvée")
     res.sort(key=lambda r: r.get("filesize") or 0, reverse=True)
     raw = fetch(res[0]["url"]).decode("utf-8-sig", errors="replace")
-    dialect = csv.Sniffer().sniff(raw[:5000], delimiters=";,\t|")
-    rows = csv.reader(io.StringIO(raw), dialect)
+    first = raw.split("\n", 1)[0]
+    print("Début du fichier :", first[:600])
+    delim = max(";,\t|", key=first.count)
+    rows = csv.reader(io.StringIO(raw), delimiter=delim)
     header = next(rows)
     print("Colonnes :", header)
     idx = {k: pick(header, v) for k, v in COLS.items()}
