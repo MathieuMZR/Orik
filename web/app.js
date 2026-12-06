@@ -273,7 +273,8 @@
         <div class="row" style="justify-content:space-between"><button class="icon back" data-a="toresults" aria-label="Retour aux résultats">${BACK}</button>
         <button class="icon" data-a="fav" aria-pressed="${fav}" aria-label="${fav ? 'Retirer de mes pistes' : 'Ajouter à mes pistes'}" style="color:#D6336C">${fav ? '♥' : '♡'}</button></div>
         <span class="pill" style="color:${f.color}">${ico(m.f, 16)}<span style="color:#17162B">${f.nom}</span></span><h2>${m.nom}</h2><p style="line-height:1.5">${esc(m.resume)}</p>
-        <div class="facts"><div><small>Niveau d'études</small><b>${m.niveau}</b></div><div><small>Salaire débutant</small><b>${m.salaire ? esc(m.salaire.replace(/^A partir de/i, 'Dès')) : 'Non précisé'}</b></div></div></div>
+        <div class="facts"><div><small>Niveau d'études</small><b>${m.niveau}</b></div><div><small>Salaire débutant</small><b>${m.salaire ? esc(m.salaire.replace(/^A partir de/i, 'Dès')) : 'NDA'}</b></div></div>
+        <p class="est">NDA = Pas de donnée disponible. Salaire estimé : il varie selon le poste, la région, l'employeur et l'expérience.</p></div>
       <div class="screen">
         ${m.missions && m.missions.length ? `<div class="col"><h3>Ce que tu ferais</h3>${m.missions.map((x) => `<div class="bullet"><i style="background:${f.color}"></i><span>${esc(x)}</span></div>`).join('')}</div>` : ''}
         ${m.qualites && m.qualites.length ? `<div class="col"><h3>Les qualités utiles</h3><div class="wrap">${m.qualites.map((x) => `<span class="tag" style="background:${f.bg};border-color:${f.bg}">${esc(x)}</span>`).join('')}</div></div>` : ''}
@@ -283,7 +284,8 @@
           <div class="cost"><span class="small" style="font-weight:700">${c.title}</span><span style="font-weight:600;line-height:1.4">${c.duree}</span>
             <div class="two"><div style="background:#DDF5E8"><small>Public</small>${c.pub}</div><div style="background:#FFF1CC"><small>Privé</small>${c.priv}</div></div>
             <span class="muted" style="font-size:13px">${c.note}</span><a href="${c.link}" target="_blank" rel="noopener" style="font-weight:700;min-height:44px;display:flex;align-items:center">${c.label} ↗</a></div>
-          <span class="small">Montants indicatifs par an, hors logement et vie quotidienne. À vérifier sur le site de l'établissement.</span></div>
+          <span class="small">Montants indicatifs par an, hors logement et vie quotidienne. À vérifier sur le site de l'établissement.</span>
+          <p class="est">Coûts estimés : ils peuvent varier selon l'établissement, le statut, ta situation (bourse, alternance), la région et l'année.</p></div>
         ${m.onisep ? '<p class="small">Fiche métier : ONISEP (licence ODbL). Pistes de formations déduites du niveau et du secteur du métier.</p>' : ''}
         <div class="col" style="gap:8px"><h3>Pour aller plus loin</h3>
           <a class="linkbtn" href="https://www.onisep.fr/recherche?context=metier&text=${q}" target="_blank" rel="noopener">${ico('book', 18)}Fiche métier sur l'ONISEP<span style="flex:1"></span>${ico('ext', 16)}</a>
@@ -311,8 +313,9 @@
         <button class="link" data-a="geo" style="justify-content:flex-start">${ico('locate', 18)}Utiliser ma position</button></div>
       <div class="wrap">${chips(m, false)}</div>
       <div id="map" role="region" aria-label="Carte des établissements"></div>
-      <div class="col" id="schools">${st.center ? (list.length ? list.map((e, n) => `<button class="school" data-a="school" data-n="${n}" aria-pressed="${st.school === n}"><b>${esc(e.nom)}</b><span>${esc(e.formation || FORM[key].nom)} · ${esc(e.statut)} · ${esc(e.ville)} · ${e.d.toFixed(1)} km</span><span style="font-weight:600;color:#17162B">${e.cout == null ? 'Coût à demander à l’établissement' : eur(e.cout)}</span></button>`).join('') : '<p class="muted">Aucun établissement trouvé pour cette formation autour de ce lieu.</p>') : '<p class="muted">Indique ta ville ou utilise ta position pour voir les écoles les plus proches.</p>'}</div>
+      <div class="col" id="schools">${st.center ? (list.length ? list.map((e, n) => `<button class="school" data-a="school" data-n="${n}" aria-pressed="${st.school === n}"><b>${esc(e.nom)}</b><span>${esc(e.formation || FORM[key].nom)} · ${esc(e.statut)} · ${esc(e.ville)} · ${e.d.toFixed(1)} km</span><span style="font-weight:600;color:#17162B">${e.cout == null ? 'NDA · à demander à l’établissement' : eur(e.cout)}</span></button>`).join('') : '<p class="muted">Aucun établissement trouvé pour cette formation autour de ce lieu.</p>') : '<p class="muted">Indique ta ville ou utilise ta position pour voir les écoles les plus proches.</p>'}</div>
       <a class="linkbtn" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(FORM[key].court + ' ' + (st.ville || 'France'))}" target="_blank" rel="noopener">${ico('pin', 18)}Chercher aussi sur OpenStreetMap<span style="flex:1"></span>${ico('ext', 16)}</a>
+      <p class="est">Coûts estimés, issus de données ONISEP : ils peuvent varier selon l'année, le statut et ta situation. NDA = Pas de donnée disponible.</p>
       <p class="small">${dataInfo.source ? 'Source : ' + esc(dataInfo.source) : ''} Fond de carte © Esri.</p>
     </section>`;
   }
