@@ -4,7 +4,7 @@
   let QS = window.APPFUTUR.QS;
   const app = document.getElementById('app');
   const DEMO = [4, 3, 1, 4, 2, 0, 3, 4, 3, 1, 1, 2];
-  const st = { screen: 'home', i: 0, answers: [], name: '', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], pback: 'home', ret: 'result', ville: '', center: null, school: 0 };
+  const st = { screen: 'home', i: 0, answers: [], name: '', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], porigin: 'home', ret: 'result', ville: '', center: null, school: 0 };
   let etabs = [];
   let dataInfo = { sample: true, source: '' };
   let map = null;
@@ -106,6 +106,7 @@
   }
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let busy = false;
+  let afterWipe = false;
   function band(c1, c2, label, mid) {
     if (reduced) { mid(); return; }
     busy = true;
@@ -132,9 +133,21 @@
     if (busy) return;
     Object.assign(st, extra || {}, { screen });
     const [c1, c2, label] = bandFor(screen);
-    band(c1, c2, label, () => { render(); window.scrollTo(0, 0); });
+    band(c1, c2, label, () => { afterWipe = !reduced; render(); window.scrollTo(0, 0); });
   };
   const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* ignoré */ } };
+  function wave(color) {
+    if (reduced) return;
+    const box = document.getElementById('waves');
+    if (!box) return;
+    [['34%', 0], ['18%', 180]].forEach((w) => {
+      const el = document.createElement('div');
+      el.className = 'wave';
+      el.style.cssText = 'background:color-mix(in srgb,' + color + ' ' + w[0] + ',transparent);animation-delay:' + w[1] + 'ms';
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    });
+  }
   function countUp() {
     document.querySelectorAll('[data-count]').forEach((el) => {
       const n = Number(el.dataset.count); const t0 = performance.now();
@@ -203,11 +216,12 @@
   }
   function quiz() {
     const q = QS[st.i];
+    const dl = afterWipe ? 320 : 0;
     return `<section class="screen">
       <div class="row"><button class="icon back" data-a="qback" aria-label="Question précédente">${BACK}</button>
         <div class="progress"><b style="width:${Math.round((st.i / QS.length) * 100)}%"></b></div><b>${st.i + 1}/${QS.length}</b></div>
-      <div class="qcard" style="background:${FAM[q.f].bg}"><span class="pill">${ico(q.f, 16)}Question ${st.i + 1}</span><h2>${esc(q.t)}</h2><p class="muted">Dans quelle mesure ça te ressemble ?</p></div>
-      <div class="col" style="gap:8px">${LEVELS.map((l, v) => `<button class="opt" data-a="ans" data-v="${v}" aria-pressed="${st.answers[st.i] === v}">${l}</button>`).join('')}</div>
+      <div class="qcard qin" style="background:${FAM[q.f].bg};animation-delay:${dl}ms"><span class="pill pillin" style="animation-delay:${dl + 250}ms">${ico(q.f, 16)}Question ${st.i + 1}</span><h2 class="qtxt" style="animation-delay:${dl + 200}ms">${esc(q.t)}</h2><p class="muted qtxt" style="animation-delay:${dl + 380}ms">Dans quelle mesure ça te ressemble ?</p></div>
+      <div class="col" style="gap:8px">${LEVELS.map((l, v) => `<button class="opt optin" style="animation-delay:${dl + 260 + v * 70}ms" data-a="ans" data-v="${v}" aria-pressed="${st.answers[st.i] === v}">${l}</button>`).join('')}</div>
     </section>`;
   }
   function results() {
@@ -359,7 +373,8 @@
     const changed = key !== lastKey;
     lastKey = key;
     app.innerHTML = views[st.screen]();
-    if (changed && app.firstElementChild) app.firstElementChild.classList.add('enter');
+    afterWipe = false;
+    if (changed && st.screen !== 'quiz' && app.firstElementChild) app.firstElementChild.classList.add('enter');
     if (st.screen === 'ecoles') drawMap();
     if (st.screen === 'result' && changed) { countUp(); setTimeout(confetti, 450); }
   }
@@ -401,10 +416,15 @@
     else if (a === 'toresults') go(st.ret === 'pres' ? 'pres' : 'result');
     else if (a === 'lvl') { st.lvl = b.dataset.k; render(); }
     else if (a === 'toresults2') go('result');
-    else if (a === 'passions') go('passions', { pback: b.dataset.b || 'home' });
-    else if (a === 'pback') go(st.pback === 'result' ? 'result' : st.pback === 'pres' ? 'pres' : 'home');
+    else if (a === 'passions') go('passions', { porigin: b.dataset.b === 'pres' ? st.porigin : (b.dataset.b || 'home') });
+    else if (a === 'pback') go(st.porigin === 'result' ? 'result' : 'home');
     else if (a === 'pgo') { if (st.passions.length) go('pres'); }
-    else if (a === 'hob') { const id = b.dataset.id; st.passions = st.passions.includes(id) ? st.passions.filter((x) => x !== id) : st.passions.concat(id); render(); }
+    else if (a === 'hob') {
+      const id = b.dataset.id; const had = st.passions.includes(id);
+      st.passions = had ? st.passions.filter((x) => x !== id) : st.passions.concat(id);
+      if (!had) { const p = PASSIONS.find((x) => x.id === id); wave(FAM[p.f].color); buzz(12); }
+      render();
+    }
     else if (a === 'restart') go('home', { i: 0, answers: [] });
     else if (a === 'fsel') { st.fsel = b.dataset.k || null; st.school = 0; render(); }
     else if (a === 'fav') { const m = cur(); st.favs = st.favs.includes(m.id) ? st.favs.filter((x) => x !== m.id) : st.favs.concat(m.id); render(); }

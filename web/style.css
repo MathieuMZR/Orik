@@ -1,6 +1,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:#FFFBF4;color:#17162B;font-family:Inter,system-ui,sans-serif}
-main{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.frame{position:relative;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh}
+main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 h1,h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;margin:0}
 h3{margin:0;font-size:18px}
 p{margin:0}
@@ -60,7 +61,7 @@ label{font-size:14px;font-weight:600}
 
 /* ---- Polish visuel ---- */
 html{background:radial-gradient(1200px 600px at 20% -10%,#E6E1FF 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#FFE6DA 0,transparent 55%),#FFFBF4;background-attachment:fixed}
-@media (min-width:600px){main{margin:24px auto;min-height:calc(100dvh - 48px);background:#FFFBF4;border-radius:36px;box-shadow:0 30px 80px -20px rgba(23,22,43,.25),0 0 0 1px #EFEBE1;overflow:hidden}}
+@media (min-width:600px){.frame{margin:24px auto;min-height:calc(100dvh - 48px);background:#FFFBF4;border-radius:36px;box-shadow:0 30px 80px -20px rgba(23,22,43,.25),0 0 0 1px #EFEBE1;overflow:clip}main{min-height:calc(100dvh - 48px)}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #app>.enter{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
 button,.linkbtn,.card,.school{transition:transform .35s cubic-bezier(.3,1.7,.5,1),box-shadow .15s ease,background-color .15s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;overflow:hidden;user-select:none}
@@ -173,3 +174,17 @@ h3{letter-spacing:-.01em}
 .try{display:flex;gap:12px;align-items:flex-start;border:2px solid;border-radius:20px;background:#fff;padding:12px 14px;font-size:14px;line-height:1.45}
 .try i{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .try b{display:block;font-size:15px;margin-bottom:2px}
+
+/* ---- Vagues de passion, arrivée des questions ---- */
+.waves{position:fixed;top:0;bottom:0;left:50%;width:min(480px,100%);transform:translateX(-50%);overflow:hidden;pointer-events:none;z-index:0}
+.wave{position:absolute;left:0;right:0;bottom:0;height:120%;transform:translateY(100%);animation:waveup 1.7s cubic-bezier(.45,.05,.3,1) forwards}
+.wave::before{content:"";position:absolute;left:-15%;right:-15%;top:-60px;height:120px;background:inherit;border-radius:50%}
+@keyframes waveup{to{transform:translateY(-125%)}}
+.qin{animation:qcardin .6s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes qcardin{from{opacity:0;transform:translateX(70px) rotate(4deg) scale(.9)}to{opacity:1;transform:none}}
+.qtxt{animation:qtxtin .5s cubic-bezier(.2,.9,.3,1) both}
+@keyframes qtxtin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pillin{animation:heart .5s cubic-bezier(.3,1.7,.5,1) both}
+.optin{animation:optin .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes optin{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.wave{display:none}.qin,.qtxt,.pillin,.optin{animation:none!important}}
