@@ -25,12 +25,39 @@ COLS = {  # colonnes réelles du fichier ONISEP (relevées dans le journal du pr
     "type": ["for type", "for niveau de sortie"],
     "cout": ["af cout scolarite"],
 }
-CATS = [  # (mots-clés dans le libellé de formation) -> clé de FORM
-    (["dn made"], "dnm"), (["bts", "brevet de technicien sup"], "bts"), (["but ", "bachelor universitaire"], "but"),
-    (["ingenieur"], "ing"), (["infirmier"], "ifsi"), (["travail social", "educateur", "assistant de service social"], "soc"),
-    (["master meef", "professorat"], "meef"), (["commerce", "management", "bachelor"], "com"),
-    (["licence"], "lic"), (["cap ", "bac pro", "baccalaureat professionnel"], "cap"), (["art", "design"], "art"),
+import re
+
+CATS = [  # (expression régulière sur le libellé normalisé de la formation, clé de FORM), par priorité
+    (r"\bdn made\b", "dnm"), (r"\bbts[a-z]*\b", "bts"), (r"\bbut\b", "but"),
+    (r"diplome d'etat d'infirmier", "ifsi"),
+    (r"assistant de service social|educateur specialise|educateur de jeunes enfants|moniteur educateur|economie sociale", "soc"),
+    (r"master meef|metiers de l'enseignement", "meef"),
+    (r"diplome d'ingenieur|titre d'ingenieur", "ing"),
+    (r"\bbachelor\b|ecole (superieure )?de commerce|\bcommerce\b|\bmanagement\b", "com"),
+    (r"^licence\b", "lic"),
+    (r"\bdesigner\b|\bdesign\b|ecole d'art|beaux-arts|\bdnsep\b|\bdnap\b|\bdnat\b", "art"),
+    (r"^cap\b|\bcap\b|baccalaureat professionnel|\bbac pro\b", "cap"),
 ]
+EXCLUDE = r"classe preparatoire|\bprepa\b|cycle preparatoire"
+
+
+def parse_cout(txt):
+    """Montant annuel en euros trouvé dans le texte de coût, sinon None."""
+    low = norm(txt)
+    if not low:
+        return None
+    vals = []
+    for m in re.findall(r"(\d[\d\s\u202f\xa0.,]*)\s*(?:€|euros?)", txt):
+        s = re.sub(r"[\s\u202f\xa0]", "", m).replace(",", ".")
+        try:
+            v = float(s)
+        except ValueError:
+            continue
+        if 0 < v <= 30000:
+            vals.append(v)
+    if vals:
+        return int(vals[0])
+    return 0 if "gratuit" in low else None
 
 
 def norm(s):
@@ -77,24 +104,30 @@ def main():
     print("Correspondance :", {k: (header[i] if i is not None else None) for k, i in idx.items()})
     if idx["lat"] is None or idx["lon"] is None:
         sys.exit("Colonnes de coordonnées introuvables : ajuster COLS")
-    items, seen = [], set()
+    items, seen, samples = [], set(), []
     for r in rows:
         g = lambda k: r[idx[k]].strip() if idx[k] is not None and idx[k] < len(r) else ""
         lat, lon = to_float(g("lat")), to_float(g("lon"))
         if lat is None or lon is None:
             continue
-        label = norm(g("formation") + " " + g("type"))
-        cat = next((c for kws, c in CATS if any(k in label + " " for k in kws)), None)
+        label = norm(g("formation"))
+        if re.search(EXCLUDE, label):
+            continue
+        cat = next((c for rx, c in CATS if re.search(rx, label)), None)
         if not cat:
             continue
         key = (g("nom"), cat, g("formation"))
         if key in seen:
             continue
         seen.add(key)
-        cout = to_float("".join(ch for ch in g("cout") if ch.isdigit() or ch in ",.")) if idx["cout"] is not None else None
+        raw_cout = g("cout") if idx["cout"] is not None else ""
+        if raw_cout and len(samples) < 15 and raw_cout not in samples:
+            samples.append(raw_cout)
+        cout = parse_cout(raw_cout)
         items.append({"nom": g("nom"), "ville": g("ville"), "cp": g("cp"), "lat": round(lat, 5), "lon": round(lon, 5),
                       "statut": "Public" if "public" in norm(g("statut")) else "Privé", "cat": cat,
-                      "formation": g("formation"), "cout": int(cout) if cout else None})
+                      "formation": g("formation"), "cout": cout})
+    print("Exemples de coûts bruts :", [s[:160] for s in samples])
     out = {"sample": False, "source": "ONISEP, Idéo – Actions de formation initiale (licence ODbL), via data.gouv.fr", "items": items}
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("// Généré par scripts/build_data.py\nwindow.ETABS_DATA = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
