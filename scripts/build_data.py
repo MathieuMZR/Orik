@@ -24,6 +24,7 @@ COLS = {  # colonnes réelles du fichier ONISEP (relevées dans le journal du pr
     "formation": ["for) libelle"],
     "type": ["for type", "for niveau de sortie"],
     "cout": ["af cout scolarite"],
+    "duree": ["af duree cycle standard"],
 }
 import re
 
@@ -41,23 +42,32 @@ CATS = [  # (expression régulière sur le libellé normalisé de la formation, 
 EXCLUDE = r"classe preparatoire|\bprepa\b|cycle preparatoire"
 
 
-def parse_cout(txt):
-    """Montant annuel en euros trouvé dans le texte de coût, sinon None."""
+def parse_cout(txt, duree=""):
+    """Montant annuel en euros d'après le texte de coût ONISEP, sinon None.
+    Formats vus : « 20400 euros en 2026 (6800 euros par an) », « 0 euros en 2025 »,
+    « 8780 euros en 2026 (gratuit en apprentissage) » (total sur le cycle)."""
     low = norm(txt)
     if not low:
         return None
-    vals = []
-    for m in re.findall(r"(\d[\d\s\u202f\xa0.,]*)\s*(?:€|euros?)", txt):
-        s = re.sub(r"[\s\u202f\xa0]", "", m).replace(",", ".")
+    def num(s):
         try:
-            v = float(s)
+            return float(re.sub(r"[\s\u202f\xa0]", "", s).replace(",", "."))
         except ValueError:
-            continue
-        if 0 < v <= 30000:
-            vals.append(v)
-    if vals:
-        return int(vals[0])
-    return 0 if "gratuit" in low else None
+            return None
+    m = re.search(r"(\d[\d\s\u202f\xa0.,]*)\s*(?:€|euros?)\s*par\s*ans?", txt)
+    if m and num(m.group(1)) is not None and num(m.group(1)) <= 30000:
+        return int(num(m.group(1)))
+    m = re.match(r"\s*(\d[\d\s\u202f\xa0.,]*)\s*(?:€|euros?)", txt)
+    if m:
+        v = num(m.group(1))
+        if v is None or v > 100000:
+            return None
+        if v == 0:
+            return 0
+        y = re.search(r"(\d+)\s*ans?", norm(duree))
+        if y and 0 < int(y.group(1)) <= 8:
+            return int(round(v / int(y.group(1))))
+    return None
 
 
 def norm(s):
@@ -104,7 +114,7 @@ def main():
     print("Correspondance :", {k: (header[i] if i is not None else None) for k, i in idx.items()})
     if idx["lat"] is None or idx["lon"] is None:
         sys.exit("Colonnes de coordonnées introuvables : ajuster COLS")
-    items, seen, samples = [], set(), []
+    items, seen, samples, samples2 = [], set(), [], []
     for r in rows:
         g = lambda k: r[idx[k]].strip() if idx[k] is not None and idx[k] < len(r) else ""
         lat, lon = to_float(g("lat")), to_float(g("lon"))
@@ -123,10 +133,13 @@ def main():
         raw_cout = g("cout") if idx["cout"] is not None else ""
         if raw_cout and len(samples) < 15 and raw_cout not in samples:
             samples.append(raw_cout)
-        cout = parse_cout(raw_cout)
+        cout = parse_cout(raw_cout, g("duree") if idx["duree"] is not None else "")
+        if raw_cout and len(samples2) < 12:
+            samples2.append((raw_cout[:60], g("duree")[:30], cout))
         items.append({"nom": g("nom"), "ville": g("ville"), "cp": g("cp"), "lat": round(lat, 5), "lon": round(lon, 5),
                       "statut": "Public" if "public" in norm(g("statut")) else "Privé", "cat": cat,
                       "formation": g("formation"), "cout": cout})
+    print("Coût, durée, résultat :", samples2)
     print("Exemples de coûts bruts :", [s[:160] for s in samples])
     out = {"sample": False, "source": "ONISEP, Idéo – Actions de formation initiale (licence ODbL), via data.gouv.fr", "items": items}
     with open(OUT, "w", encoding="utf-8") as f:
