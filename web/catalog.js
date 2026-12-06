@@ -99,5 +99,7 @@
       fk: formKeys(s, lvl), onisep: true
     });
   });
+  const ov = window.OVERRIDES || {};
+  out.forEach((m) => { if (ov[m.id]) Object.assign(m, ov[m.id]); });
   window.CATALOG = out;
 })();
