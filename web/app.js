@@ -8,10 +8,11 @@
   let dataInfo = { sample: true, source: '' };
   let map = null;
 
-  fetch('data/etablissements.json').then((r) => r.json()).then((d) => {
+  (function () {
+    const d = window.ETABS_DATA || { items: [] };
     etabs = d.items || [];
     dataInfo = { sample: !!d.sample, source: d.source || '' };
-  }).catch(() => {});
+  })();
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');

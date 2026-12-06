@@ -4,18 +4,13 @@ Appli web mobile d'orientation post-bac (17-18 ans) : questionnaire d'intérêts
 
 ## Lancer en local
 
-```
-cd web
-python3 -m http.server 8000
-```
-
-Puis ouvrir http://localhost:8000 sur ordinateur ou téléphone (même réseau).
-Aucune dépendance à installer ; la carte utilise Leaflet et les tuiles OpenStreetMap (connexion requise).
+Double-cliquer sur `web/index.html` : il s'ouvre dans le navigateur, sans rien installer.
+La carte utilise Leaflet et les tuiles OpenStreetMap (connexion internet requise).
 
 ## Données
 
 - `web/content.js` : questions, familles, métiers et coûts indicatifs de formation (écrits à la main, à valider avec l'ONISEP).
-- `web/data/etablissements.json` : établissements. Actuellement des **données de test fictives** (`"sample": true`).
+- `web/data/etablissements.js` : établissements. Actuellement des **données de test fictives** (`"sample": true`).
 - `scripts/build_data.py` : télécharge les données ouvertes ONISEP « Idéo – Actions de formation initiale, enseignement supérieur » sur data.gouv.fr et régénère le fichier ci-dessus. Un premier essai a téléchargé le fichier ONISEP et révélé ses colonnes, désormais renseignées dans le script, mais la correction n'a pas encore été exécutée. Les données de test sont en place.
 
 Licence des données ONISEP : ODbL. Il faut citer la source et partager sous la même licence toute base dérivée.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Télécharge les données ouvertes ONISEP (Idéo, enseignement supérieur) depuis
-data.gouv.fr et produit web/data/etablissements.json.
+data.gouv.fr et produit web/data/etablissements.js.
 
 ATTENTION : écrit sans avoir pu inspecter le vrai fichier (réseau bloqué lors de
 la conception). Les colonnes sont devinées par mots-clés ; la première exécution
@@ -11,7 +11,7 @@ Licence des données : ODbL, source ONISEP. À citer dans l'appli.
 import csv, io, json, sys, urllib.request
 
 DATASET = "ideo-actions-de-formation-initiale-univers-enseignement-superieur"
-OUT = "web/data/etablissements.json"
+OUT = "web/data/etablissements.js"
 
 # mot-clé (minuscules, sans accent) -> nom logique
 COLS = {  # colonnes réelles du fichier ONISEP (relevées dans le journal du premier essai)
@@ -97,7 +97,7 @@ def main():
                       "formation": g("formation"), "cout": int(cout) if cout else None})
     out = {"sample": False, "source": "ONISEP, Idéo – Actions de formation initiale (licence ODbL), via data.gouv.fr", "items": items}
     with open(OUT, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+        f.write("// Généré par scripts/build_data.py\nwindow.ETABS_DATA = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print(len(items), "formations écrites dans", OUT)
 
 
