@@ -309,7 +309,7 @@
       <div class="row"><button class="icon back" data-a="ebback" aria-label="Retour">${BACK}</button><h2 style="font-size:26px;line-height:1.1">Écoles près de chez toi</h2></div>
       ${dataInfo.sample ? `<div class="notice"><b>Données de test.</b> Ces établissements sont des exemples. La vraie liste sera chargée depuis les données officielles de l'ONISEP.</div>` : ''}
       <div class="col" style="gap:6px"><label for="ville">Ta ville ou ton code postal</label>
-        <div class="row"><input id="ville" type="text" placeholder="Ex. Lyon ou 69003" value="${esc(st.ville)}"><button class="btn" data-a="search" style="min-height:48px;border-radius:16px">${ico('search', 18)}Chercher</button></div>
+        <div class="row"><input id="ville" type="text" placeholder="Ex. Lyon ou 69003" value="${esc(st.ville)}"><button class="btn" data-a="search" aria-label="Chercher" style="min-height:48px;min-width:56px;padding:0 18px;border-radius:16px">${ico('search', 22)}</button></div>
         <button class="link" data-a="geo" style="justify-content:flex-start">${ico('locate', 18)}Utiliser ma position</button></div>
       <div class="wrap">${chips(m, false)}</div>
       <div id="map" role="region" aria-label="Carte des établissements"></div>
