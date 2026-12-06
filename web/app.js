@@ -16,6 +16,24 @@
   })();
 
   const BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"></path></svg>';
+  const ICONS = {
+    crea: '<path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.6 7.6"></path><circle cx="11" cy="11" r="2"></circle>',
+    comp: '<path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"></path>',
+    fab: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>',
+    aide: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"></path>',
+    lead: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path>',
+    orga: '<path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>',
+    go: '<path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path>',
+    list: '<path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path>',
+    eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>',
+    pin: '<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle>',
+    refresh: '<path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.5 9a9 9 0 0 1 14.8-3.4L23 10"></path><path d="M1 14l4.7 4.4A9 9 0 0 0 20.5 15"></path>',
+    search: '<circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path>',
+    locate: '<circle cx="12" cy="12" r="3"></circle><path d="M12 2v4"></path><path d="M12 18v4"></path><path d="M2 12h4"></path><path d="M18 12h4"></path>',
+    ext: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><path d="M15 3h6v6"></path><path d="M10 14L21 3"></path>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>'
+  };
+  const ico = (name, size) => '<svg class="ic" width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const eur = (a) => (a === 0 ? 'Gratuit' : '≈ ' + num(a) + ' €/an');
@@ -99,14 +117,14 @@
     return `<section class="screen home">
       <div class="bubs" aria-hidden="true">${bubs}</div>
       <div class="logo drop"><i></i>AppFutur</div>
-      <div class="tiles">${ORDER.map((k, n) => `<div class="tile pop-in" style="background:${FAM[k].bg};animation-delay:${120 + n * 80}ms,${900 + n * 200}ms"><span class="dot" style="background:${FAM[k].color}"></span>${FAM[k].nom}</div>`).join('')}</div>
+      <div class="tiles">${ORDER.map((k, n) => `<div class="tile pop-in" style="background:${FAM[k].bg};animation-delay:${120 + n * 80}ms,${900 + n * 200}ms"><span class="ico" style="color:${FAM[k].color}">${ico(k, 18)}</span>${FAM[k].nom}</div>`).join('')}</div>
       <h1 class="hero" aria-label="Trouve ce qui te fait vibrer.">${words} <span class="w vib" style="animation-delay:${420 + 5 * 70}ms">vibrer.</span></h1>
       <p class="muted up" style="font-size:16px;animation-delay:900ms">Réponds à 12 ou 30 questions sur ce que tu aimes. On te montre ton profil, des métiers, les formations post-bac pour y aller, leur coût et les écoles près de chez toi.</p>
       <div class="col up" style="animation-delay:1000ms"><label for="prenom">Ton prénom (facultatif)</label><input id="prenom" type="text" placeholder="Ex. Inès" value="${esc(st.name)}"></div>
-      <button class="btn shine up" style="animation-delay:1100ms" data-a="start" data-m="short">Version rapide · 12 questions</button>
-      <button class="btn ghost up" style="animation-delay:1180ms" data-a="start" data-m="long">Version complète · 30 questions</button>
+      <button class="btn shine up" style="animation-delay:1100ms" data-a="start" data-m="short">${ico('go')}Version rapide · 12 questions</button>
+      <button class="btn ghost up" style="animation-delay:1180ms" data-a="start" data-m="long">${ico('list')}Version complète · 30 questions</button>
       <p class="small up" style="text-align:center;animation-delay:1250ms">3 à 8 minutes · pas de bonne ou de mauvaise réponse · rien n'est enregistré</p>
-      <button class="link up" style="animation-delay:1300ms" data-a="demo">Voir un exemple de résultat</button>
+      <button class="link up" style="animation-delay:1300ms" data-a="demo">${ico('eye', 18)}Voir un exemple de résultat</button>
     </section>`;
   }
   function quiz() {
@@ -114,7 +132,7 @@
     return `<section class="screen">
       <div class="row"><button class="icon back" data-a="qback" aria-label="Question précédente">${BACK}</button>
         <div class="progress"><b style="width:${Math.round((st.i / QS.length) * 100)}%"></b></div><b>${st.i + 1}/${QS.length}</b></div>
-      <div class="qcard" style="background:${FAM[q.f].bg}"><span class="pill">Question ${st.i + 1}</span><h2>${esc(q.t)}</h2><p class="muted">Dans quelle mesure ça te ressemble ?</p></div>
+      <div class="qcard" style="background:${FAM[q.f].bg}"><span class="pill">${ico(q.f, 16)}Question ${st.i + 1}</span><h2>${esc(q.t)}</h2><p class="muted">Dans quelle mesure ça te ressemble ?</p></div>
       <div class="col" style="gap:8px">${LEVELS.map((l, v) => `<button class="opt" data-a="ans" data-v="${v}" aria-pressed="${st.answers[st.i] === v}">${l}</button>`).join('')}</div>
     </section>`;
   }
@@ -130,11 +148,11 @@
     return `<section class="screen" style="--oc:${top.color}">
       <div class="top" style="background:${top.bg}">${bubbles}<b style="font-size:14px">${st.name.trim() ? 'Bravo ' + esc(st.name.trim()) + ' !' : 'Bravo !'}</b>
         <p class="muted">Ton profil</p><h2>${top.titre} &amp; ${second.nom.toLowerCase()}</h2><p style="line-height:1.5">${top.desc}</p></div>
-      <div class="col" style="gap:12px"><h3>Tes centres d'intérêt</h3>${sorted.map((k) => `<div class="bar"><span>${FAM[k].nom}</span><div><b style="width:${p[k]}%;background:${FAM[k].color};animation-delay:${ORDER.indexOf(k) * 90}ms"></b></div><span data-count="${p[k]}">${p[k]}%</span></div>`).join('')}</div>
+      <div class="col" style="gap:12px"><h3>Tes centres d'intérêt</h3>${sorted.map((k) => `<div class="bar"><span class="lab"><i style="color:${FAM[k].color}">${ico(k, 16)}</i>${FAM[k].nom}</span><div><b style="width:${p[k]}%;background:${FAM[k].color};animation-delay:${ORDER.indexOf(k) * 90}ms"></b></div><span data-count="${p[k]}">${p[k]}%</span></div>`).join('')}</div>
       <div class="col"><h3>Des métiers pour toi</h3>${r.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="animation-delay:${n * 70}ms" data-a="metier" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}" data-count="${x.match}">${x.match}%</span></button>`).join('')}</div>
       <div class="col"><h3>Des formations à explorer</h3><div class="wrap">${fl.map((k) => `<span class="tag">${FORM[k].court}</span>`).join('')}</div></div>
-      <button class="btn violet" data-a="ecoles-r">Trouver des écoles près de chez moi</button>
-      <button class="btn ghost" data-a="restart">Refaire le test</button>
+      <button class="btn violet" data-a="ecoles-r">${ico('pin')}Trouver des écoles près de chez moi</button>
+      <button class="btn ghost" data-a="restart">${ico('refresh')}Refaire le test</button>
     </section>`;
   }
   function chips(m, withAll) {
@@ -159,7 +177,7 @@
       <div class="head" style="background:${f.bg}">
         <div class="row" style="justify-content:space-between"><button class="icon back" data-a="toresults" aria-label="Retour aux résultats">${BACK}</button>
         <button class="icon" data-a="fav" aria-pressed="${fav}" aria-label="${fav ? 'Retirer de mes pistes' : 'Ajouter à mes pistes'}" style="color:#D6336C">${fav ? '♥' : '♡'}</button></div>
-        <span class="pill">${f.nom}</span><h2>${m.nom}</h2><p style="line-height:1.5">${m.resume}</p>
+        <span class="pill" style="color:${f.color}">${ico(m.f, 16)}<span style="color:#17162B">${f.nom}</span></span><h2>${m.nom}</h2><p style="line-height:1.5">${m.resume}</p>
         <div class="facts"><div><small>Niveau d'études</small><b>${m.niveau}</b></div><div><small>Salaire débutant</small><b>[À compléter]</b></div></div></div>
       <div class="screen">
         <div class="col"><h3>Ce que tu ferais</h3>${m.missions.map((x) => `<div class="bullet"><i style="background:${f.color}"></i><span>${x}</span></div>`).join('')}</div>
@@ -171,10 +189,10 @@
             <span class="muted" style="font-size:13px">${c.note}</span><a href="${c.link}" target="_blank" rel="noopener" style="font-weight:700;min-height:44px;display:flex;align-items:center">${c.label} ↗</a></div>
           <span class="small">Montants indicatifs par an, hors logement et vie quotidienne. À vérifier sur le site de l'établissement.</span></div>
         <div class="col" style="gap:8px"><h3>Pour aller plus loin</h3>
-          <a class="linkbtn" href="https://www.onisep.fr/recherche?context=metier&text=${q}" target="_blank" rel="noopener">Fiche métier sur l'ONISEP ↗</a>
-          <a class="linkbtn" href="https://www.parcoursup.gouv.fr/" target="_blank" rel="noopener">Parcoursup : chercher une formation ↗</a></div>
-        <button class="btn violet" data-a="ecoles-f">Trouver des écoles près de chez moi</button>
-        <button class="btn" data-a="fav">${fav ? 'Retirer de mes pistes' : 'Ajouter à mes pistes'}</button>
+          <a class="linkbtn" href="https://www.onisep.fr/recherche?context=metier&text=${q}" target="_blank" rel="noopener">${ico('book', 18)}Fiche métier sur l'ONISEP<span style="flex:1"></span>${ico('ext', 16)}</a>
+          <a class="linkbtn" href="https://www.parcoursup.gouv.fr/" target="_blank" rel="noopener">${ico('search', 18)}Parcoursup : chercher une formation<span style="flex:1"></span>${ico('ext', 16)}</a></div>
+        <button class="btn violet" data-a="ecoles-f">${ico('pin')}Trouver des écoles près de chez moi</button>
+        <button class="btn" data-a="fav">${ico('aide')}${fav ? 'Retirer de mes pistes' : 'Ajouter à mes pistes'}</button>
         <button class="link" data-a="toresults">Voir d'autres métiers</button>
       </div></section>`;
   }
@@ -192,12 +210,12 @@
       <div class="row"><button class="icon back" data-a="ebback" aria-label="Retour">${BACK}</button><h2 style="font-size:26px;line-height:1.1">Écoles près de chez toi</h2></div>
       ${dataInfo.sample ? `<div class="notice"><b>Données de test.</b> Ces établissements sont des exemples. La vraie liste sera chargée depuis les données officielles de l'ONISEP.</div>` : ''}
       <div class="col" style="gap:6px"><label for="ville">Ta ville ou ton code postal</label>
-        <div class="row"><input id="ville" type="text" placeholder="Ex. Lyon ou 69003" value="${esc(st.ville)}"><button class="btn" data-a="search" style="min-height:48px;border-radius:16px">Chercher</button></div>
-        <button class="link" data-a="geo" style="text-align:left">Utiliser ma position</button></div>
+        <div class="row"><input id="ville" type="text" placeholder="Ex. Lyon ou 69003" value="${esc(st.ville)}"><button class="btn" data-a="search" style="min-height:48px;border-radius:16px">${ico('search', 18)}Chercher</button></div>
+        <button class="link" data-a="geo" style="justify-content:flex-start">${ico('locate', 18)}Utiliser ma position</button></div>
       <div class="wrap">${chips(m, false)}</div>
       <div id="map" role="region" aria-label="Carte des établissements"></div>
       <div class="col" id="schools">${st.center ? (list.length ? list.map((e, n) => `<button class="school" data-a="school" data-n="${n}" aria-pressed="${st.school === n}"><b>${esc(e.nom)}</b><span>${esc(e.formation || FORM[key].nom)} · ${esc(e.statut)} · ${esc(e.ville)} · ${e.d.toFixed(1)} km</span><span style="font-weight:600;color:#17162B">${e.cout == null ? 'Coût à demander à l’établissement' : eur(e.cout)}</span></button>`).join('') : '<p class="muted">Aucun établissement trouvé pour cette formation autour de ce lieu.</p>') : '<p class="muted">Indique ta ville ou utilise ta position pour voir les écoles les plus proches.</p>'}</div>
-      <a class="linkbtn" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(FORM[key].court + ' ' + (st.ville || 'France'))}" target="_blank" rel="noopener">Chercher aussi sur OpenStreetMap ↗</a>
+      <a class="linkbtn" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(FORM[key].court + ' ' + (st.ville || 'France'))}" target="_blank" rel="noopener">${ico('pin', 18)}Chercher aussi sur OpenStreetMap<span style="flex:1"></span>${ico('ext', 16)}</a>
       <p class="small">${dataInfo.source ? 'Source : ' + esc(dataInfo.source) : ''} Fond de carte © Esri.</p>
     </section>`;
   }
