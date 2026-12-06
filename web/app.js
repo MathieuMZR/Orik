@@ -127,7 +127,7 @@
     if (screen === 'ecoles') return ['#1E9E5A', '#DDF5E8', 'Près de chez toi'];
     if (screen === 'passions') return ['#E5487A', '#FFE0EA', 'Tes passions'];
     if (screen === 'pres') { const F = FAM[topFam(chosen())]; return [F.color, F.bg, 'Tes pistes']; }
-    return ['#17162B', '#FFFBF4', 'AppFutur'];
+    return ['#17162B', '#FFFBF4', 'Orik'];
   }
   const go = (screen, extra) => {
     if (busy) return;
@@ -180,7 +180,7 @@
       .map((b) => `<i class="bub soft" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}px;height:${b[2]}px;background:${b[3]};animation-duration:${9 + b[4]}s;animation-delay:-${b[4]}s"></i>`).join('');
     return `<section class="screen home">
       <div class="bubs" aria-hidden="true">${bubs}</div>
-      <div class="logo drop"><i></i>AppFutur</div>
+      <div class="logo drop"><i></i>Orik</div>
       <div class="tiles">${ORDER.map((k, n) => `<div class="tile pop-in" style="background:${FAM[k].bg};animation-delay:${120 + n * 80}ms,${900 + n * 200}ms"><span class="ico" style="color:${FAM[k].color}">${ico(k, 18)}</span>${FAM[k].nom}</div>`).join('')}</div>
       <h1 class="hero" aria-label="Trouve ce qui te fait vibrer.">${words} <span class="w vib" style="animation-delay:${420 + 5 * 70}ms">vibrer.</span></h1>
       <p class="muted up" style="font-size:16px;animation-delay:900ms">Réponds à 12 ou 30 questions sur ce que tu aimes. On te montre ton profil, des métiers, les formations post-bac pour y aller, leur coût et les écoles près de chez toi.</p>

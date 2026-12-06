@@ -1,4 +1,4 @@
-# AppFutur
+# Orik
 
 Appli web mobile d'orientation post-bac (17-18 ans) : questionnaire d'intérêts nuancé, profil, métiers avec compatibilité, formations et coûts, carte des écoles autour d'un lieu.
 
