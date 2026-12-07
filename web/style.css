@@ -188,7 +188,7 @@ h3{letter-spacing:-.01em}
 @keyframes optin{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.bubble{display:none}.qin,.qtxt,.pillin,.optin{animation:none!important}}
 
-.est{color:#C62828;font-size:12.5px;line-height:1.4;font-weight:600;margin:6px 0 0}
+.est{color:#5C5A70;font-size:13px;line-height:1.45;margin:6px 0 0}
 
 .logo img{width:44px;height:44px;border-radius:12px;display:block;box-shadow:0 8px 16px -6px rgba(91,61,245,.6)}
 .hello{font-family:"Bricolage Grotesque",Inter,sans-serif;font-size:24px;font-weight:700;color:#5B3DF5;margin:0}
@@ -209,3 +209,28 @@ h3{letter-spacing:-.01em}
 .autres{gap:10px}
 .autres .go{font-size:26px;font-weight:700;line-height:1;padding:0 4px}
 .autres .card .t span{line-height:1.35}
+/* Fiche métier allégée : en-tête + 3 chiffres clés, une action, des sections repliables.
+   Styles de texte : titre (h2), intertitre 17px, corps 15px, un seul gris secondaire 13px. */
+.head .lead{font-size:15px;line-height:1.5}
+.facts.n3{grid-template-columns:repeat(3,1fr)}
+.facts div{padding:12px;display:flex;flex-direction:column;gap:2px}
+.facts b{font-size:16px;line-height:1.2}
+.facts small{font-size:12px;color:#5C5A70}
+.sub{font-size:13px;color:#5C5A70;line-height:1.45;margin:0}
+.head .sub{margin-top:-6px}
+.screen.fiche{gap:18px}
+.accs{display:flex;flex-direction:column;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #E2DED3;overflow:hidden}
+.acc+.acc{border-top:1px solid #ECE8DD}
+.acc summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:60px;padding:0 18px;font-size:17px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary span{flex:1}
+.acc summary i{font-style:normal;font-size:24px;line-height:1;color:var(--ctx,#5B3DF5);transition:transform .25s ease}
+.acc[open] summary i{transform:rotate(90deg)}
+.accb{display:flex;flex-direction:column;gap:10px;padding:0 18px 20px;font-size:15px;line-height:1.5}
+.accb h4{margin:8px 0 0;font-size:15px;font-weight:700}
+.acc[open] .accb{animation:upin .35s cubic-bezier(.2,.9,.3,1) both}
+.accb .cost{gap:8px;padding:14px;animation:none}
+.accb .cost b{font-size:15px}
+.accb .cost a{font-weight:700;min-height:44px;display:flex;align-items:center}
+.accb .card{animation:none}
+@media (prefers-reduced-motion:reduce){.acc[open] .accb,.acc summary i{animation:none;transition:none}}

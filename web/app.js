@@ -4,7 +4,7 @@
   let QS = window.APPFUTUR.QS;
   const app = document.getElementById('app');
   const DEMO = [4, 3, 1, 4, 2, 0, 3, 4, 3, 1, 1, 2];
-  const st = { screen: 'home', i: 0, answers: [], name: 'Méline', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], pcat: 'sport', porigin: 'home', ret: 'result', hist: [], ville: '', center: null, school: 0 };
+  const st = { screen: 'home', i: 0, answers: [], name: 'Méline', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], pcat: 'sport', porigin: 'home', ret: 'result', hist: [], open: [], ville: '', center: null, school: 0 };
   let etabs = [];
   let dataInfo = { sample: true, source: '' };
   let map = null;
@@ -348,6 +348,29 @@
     return (withAll ? `<button class="chip" data-a="fsel" data-k="" aria-pressed="${sel === null}">Vue d'ensemble</button>` : '') +
       m.fk.map((k) => `<button class="chip" data-a="fsel" data-k="${k}" aria-pressed="${(sel || (withAll ? null : m.fk[0])) === k}">${FORM[k].court}</button>`).join('');
   }
+  // Textes ONISEP parfois coupés en plein mot : on s'arrête à la dernière phrase complète.
+  function clean(s) {
+    s = String(s || '').trim();
+    if (!s || /[.!?»)]$/.test(s)) return s;
+    const k = s.lastIndexOf('. ');
+    return k > 40 ? s.slice(0, k + 1) : s + '…';
+  }
+  function teaser(s) {
+    const t = clean(s); const k = t.indexOf('. ');
+    const first = k > 0 ? t.slice(0, k + 1) : t;
+    return first.length <= 150 ? first : first.slice(0, 140).replace(/\s+\S*$/, '') + '…';
+  }
+  // Salaire ONISEP (« A partir de 2800 euros brut par mois… ») réduit à un chiffre court.
+  function salShort(s) {
+    s = String(s || '');
+    let r = s.match(/^entre\s+(\d[\d\s]*)\s+et\s+(\d[\d\s]*)\s*euros/i);
+    if (r) return num(r[1].replace(/\s/g, '')) + '–' + num(r[2].replace(/\s/g, '')) + ' €';
+    r = s.match(/^a partir de\s+(\d[\d\s]*)\s*euros/i);
+    if (r) return 'Dès ' + num(r[1].replace(/\s/g, '')) + ' €';
+    return s ? 'Variable' : 'À voir';
+  }
+  const matchOf = (m) => Math.min(99, Math.round(score(m, pct())) + Math.min(pCap(), Math.round(passScore(m) * 3)));
+  const acc = (id, title, body, extra) => `<details class="acc" data-k="${id}"${st.open.includes(id) ? ' open' : ''}><summary><span>${title}</span>${extra || ''}<i aria-hidden="true">›</i></summary><div class="accb">${body}</div></details>`;
   function fiche() {
     const m = cur(), f = FAM[m.f];
     const sel = st.fsel && m.fk.includes(st.fsel) ? st.fsel : null;
@@ -355,39 +378,46 @@
     let c;
     if (sel) {
       const x = FORM[sel];
-      c = { title: 'Formation : ' + x.nom, duree: x.duree, pub: x.pub ? range(x.pub) : 'Non concerné', priv: range(x.priv), note: x.note, link: 'https://www.onisep.fr/recherche?context=formation&text=' + encodeURIComponent(x.nom), label: 'Voir ' + x.court + ' sur l’ONISEP' };
+      c = { title: x.nom, duree: x.duree, pub: x.pub ? range(x.pub) : 'Non concerné', priv: range(x.priv), note: x.note, link: 'https://www.onisep.fr/recherche?context=formation&text=' + encodeURIComponent(x.nom), label: 'Voir ' + x.court + ' sur l’ONISEP' };
     } else {
       const pu = merge(m.fk, 'pub');
-      c = { title: 'Coût général pour ce métier', duree: m.fk.length + ' voies possibles : ' + m.fk.map((k) => FORM[k].court).join(', '), pub: pu ? range(pu) : 'Non concerné', priv: range(merge(m.fk, 'priv')), note: "Choisis une formation ci-dessus pour voir son coût précis. L'alternance peut réduire le coût à zéro.", link: 'https://www.onisep.fr/recherche?context=metier&text=' + q, label: 'Voir le métier sur l’ONISEP' };
+      c = { title: m.fk.length + ' voies possibles', duree: 'Touche une formation pour voir son coût précis.', pub: pu ? range(pu) : 'Non concerné', priv: range(merge(m.fk, 'priv')), note: 'L’alternance peut ramener le coût à zéro.' };
     }
     const fav = st.favs.includes(m.id);
     const vs = voisins(m);
+    const sal = salShort(m.salaire);
+    const est = /estimation/i.test(m.salaire || '');
+    const stats = (st.answers.length ? [['Compatibilité', matchOf(m) + ' %']] : []).concat([['Salaire / mois', sal + (est ? '*' : '')], ['Niveau', m.niveau]]);
+    const metierBody = `<p>${esc(clean(m.resume))}</p>
+      ${m.missions && m.missions.length ? `<h4>Ce que tu ferais</h4>${m.missions.map((x) => `<div class="bullet"><i style="background:${f.color}"></i><span>${esc(x)}</span></div>`).join('')}` : ''}
+      ${m.qualites && m.qualites.length ? `<h4>Les qualités utiles</h4><div class="wrap">${m.qualites.map((x) => `<span class="tag" style="background:${f.bg};border-color:${f.bg}">${esc(x)}</span>`).join('')}</div>` : ''}
+      ${m.secteurs && m.secteurs.length ? `<h4>Secteurs</h4><p>${m.secteurs.map(esc).join(' · ')}</p>` : ''}
+      <h4>Salaire</h4><p>${m.salaire ? esc(m.salaire.replace(/\s*\(estimation[^)]*\)/i, '')) + '.' : 'Pas de chiffre publié pour ce métier.'}${est ? ' C’est une estimation d’après le niveau d’études.' : ''} Il varie selon le poste, la région et l’expérience.</p>`;
+    const formBody = `${m.etapes && m.etapes.length ? `<h4>Comment y aller</h4>${m.etapes.map((x) => `<p>${esc(clean(x))}</p>`).join('')}<h4>Les formations et leur coût</h4>` : ''}
+      <div class="wrap">${chips(m, true)}</div>
+      <div class="cost"><b>${c.title}</b><span class="sub">${c.duree}</span>
+        <div class="two"><div style="background:#DDF5E8"><small>Public</small>${c.pub}</div><div style="background:#FFF1CC"><small>Privé</small>${c.priv}</div></div>
+        <span class="sub">${c.note}</span>${c.link ? `<a href="${c.link}" target="_blank" rel="noopener">${c.label} ↗</a>` : ''}</div>
+      <p class="sub">Montants indicatifs par an, hors logement. Ils varient selon l’école, ta situation (bourse, alternance) et l’année.</p>`;
+    const autresBody = `<p>Pas de souci, ${st.name}, ça arrive à tout le monde ! Voici 3 pistes proches.</p>${vs.map((x) => `<button class="card" style="--oc:${FAM[x.o.f].color}" data-a="voisin" data-id="${x.o.id}"><span class="ini" style="background:${FAM[x.o.f].bg}">${esc(x.o.nom[0])}</span><span class="t"><b>${esc(x.o.nom)}</b><span>${esc(x.why)}</span></span><span class="go" style="color:${FAM[x.o.f].color}">›</span></button>`).join('')}`;
+    const plusBody = `<a class="linkbtn" href="https://www.onisep.fr/recherche?context=metier&text=${q}" target="_blank" rel="noopener">${ico('book', 18)}Fiche complète sur l'ONISEP<span style="flex:1"></span>${ico('ext', 16)}</a>
+      <a class="linkbtn" href="https://www.parcoursup.gouv.fr/" target="_blank" rel="noopener">${ico('search', 18)}Chercher une formation sur Parcoursup<span style="flex:1"></span>${ico('ext', 16)}</a>
+      ${m.onisep ? '<p class="sub">Source : ONISEP (licence ODbL). Formations déduites du niveau et du secteur du métier.</p>' : ''}`;
     return `<section>
       <div class="head" style="background:${f.bg}">
         <div class="row" style="justify-content:space-between"><button class="icon back" data-a="fback" aria-label="${st.hist.length ? 'Revenir au métier d’avant' : 'Retour aux résultats'}">${BACK}</button>
         <button class="icon" data-a="fav" aria-pressed="${fav}" aria-label="${fav ? 'Retirer de mes pistes' : 'Ajouter à mes pistes'}" style="color:#D6336C">${fav ? '♥' : '♡'}</button></div>
-        <span class="pill" style="color:${f.color}">${ico(m.f, 16)}<span style="color:#17162B">${f.nom}</span></span><h2>${m.nom}</h2><p style="line-height:1.5">${esc(m.resume)}</p>
-        <div class="facts"><div><small>Niveau d'études</small><b>${m.niveau}</b></div><div><small>Salaire débutant</small><b>${m.salaire ? esc(m.salaire.replace(/^A partir de/i, 'Dès')) : 'NDA'}</b></div></div>
-        <p class="est">NDA = Pas de donnée disponible. Salaire estimé : il varie selon le poste, la région, l'employeur et l'expérience.</p></div>
-      <div class="screen">
-        ${m.missions && m.missions.length ? `<div class="col"><h3>Ce que tu ferais</h3>${m.missions.map((x) => `<div class="bullet"><i style="background:${f.color}"></i><span>${esc(x)}</span></div>`).join('')}</div>` : ''}
-        ${m.qualites && m.qualites.length ? `<div class="col"><h3>Les qualités utiles</h3><div class="wrap">${m.qualites.map((x) => `<span class="tag" style="background:${f.bg};border-color:${f.bg}">${esc(x)}</span>`).join('')}</div></div>` : ''}
-        ${m.secteurs && m.secteurs.length ? `<div class="col"><h3>Secteurs</h3><div class="wrap">${m.secteurs.map((x) => `<span class="tag">${esc(x)}</span>`).join('')}</div></div>` : ''}
-        ${m.etapes && m.etapes.length ? `<div class="col"><h3>Comment y aller</h3>${m.etapes.map((x, n) => `<div class="step"><b>${n + 1}</b><span>${esc(x)}</span></div>`).join('')}</div>` : ''}
-        <div class="col"><h3>Formations et coût</h3><div class="wrap">${chips(m, true)}</div>
-          <div class="cost"><span class="small" style="font-weight:700">${c.title}</span><span style="font-weight:600;line-height:1.4">${c.duree}</span>
-            <div class="two"><div style="background:#DDF5E8"><small>Public</small>${c.pub}</div><div style="background:#FFF1CC"><small>Privé</small>${c.priv}</div></div>
-            <span class="muted" style="font-size:13px">${c.note}</span><a href="${c.link}" target="_blank" rel="noopener" style="font-weight:700;min-height:44px;display:flex;align-items:center">${c.label} ↗</a></div>
-          <span class="small">Montants indicatifs par an, hors logement et vie quotidienne. À vérifier sur le site de l'établissement.</span>
-          <p class="est">Coûts estimés : ils peuvent varier selon l'établissement, le statut, ta situation (bourse, alternance), la région et l'année.</p></div>
-        ${m.onisep ? '<p class="small">Fiche métier : ONISEP (licence ODbL). Pistes de formations déduites du niveau et du secteur du métier.</p>' : ''}
-        ${vs.length ? `<div class="col autres"><h3>Et si ça ne te plaît pas ?</h3><p class="muted" style="line-height:1.45;margin:0">Pas de souci, ${st.name}, ça arrive à tout le monde ! Voici 3 pistes proches vers lesquelles tu pourrais bifurquer facilement.</p>${vs.map((x, n) => `<button class="card" style="--oc:${FAM[x.o.f].color};animation-delay:${n * 60}ms" data-a="voisin" data-id="${x.o.id}"><span class="ini" style="background:${FAM[x.o.f].bg}">${esc(x.o.nom[0])}</span><span class="t"><b>${esc(x.o.nom)}</b><span>${esc(x.why)}</span></span><span class="go" style="color:${FAM[x.o.f].color}">›</span></button>`).join('')}</div>` : ''}
-        <div class="col" style="gap:8px"><h3>Pour aller plus loin</h3>
-          <a class="linkbtn" href="https://www.onisep.fr/recherche?context=metier&text=${q}" target="_blank" rel="noopener">${ico('book', 18)}Fiche métier sur l'ONISEP<span style="flex:1"></span>${ico('ext', 16)}</a>
-          <a class="linkbtn" href="https://www.parcoursup.gouv.fr/" target="_blank" rel="noopener">${ico('search', 18)}Parcoursup : chercher une formation<span style="flex:1"></span>${ico('ext', 16)}</a></div>
-        <button class="btn violet" data-a="ecoles-f">${ico('pin')}Trouver des écoles près de chez moi</button>
-        <button class="btn" data-a="fav">${ico('aide')}${fav ? 'Retirer de mes pistes' : 'Ajouter à mes pistes'}</button>
-        <button class="link" data-a="toresults">Découvrir d'autres métiers</button>
+        <span class="pill" style="color:${f.color}">${ico(m.f, 16)}<span style="color:#17162B">${f.nom}</span></span><h2>${m.nom}</h2><p class="lead">${esc(teaser(m.resume))}</p>
+        <div class="facts n${stats.length}">${stats.map(([k, v]) => `<div><b>${esc(v)}</b><small>${k}</small></div>`).join('')}</div>
+        ${est ? '<p class="sub">* estimé d’après le niveau d’études</p>' : ''}</div>
+      <div class="screen fiche">
+        <button class="btn violet" data-a="ecoles-f">${ico('pin')}Trouver une école près de chez moi</button>
+        <div class="accs">
+          ${acc('metier', 'Le métier en détail', metierBody)}
+          ${acc('form', 'Formations et coûts', formBody)}
+          ${vs.length ? acc('autres', 'Et si ça ne te plaît pas ?', autresBody) : ''}
+          ${acc('plus', 'Pour aller plus loin', plusBody)}
+        </div>
       </div></section>`;
   }
   function nearby() {
@@ -482,6 +512,12 @@
     if (st.screen === 'result' && changed) { countUp(); setTimeout(confetti, 450); }
   }
 
+  app.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!d.classList || !d.classList.contains('acc')) return;
+    const k = d.dataset.k;
+    st.open = d.open ? st.open.filter((x) => x !== k).concat(k) : st.open.filter((x) => x !== k);
+  }, true);
   app.addEventListener('input', (e) => {
     if (e.target.id === 'ville') st.ville = e.target.value;
   });
@@ -514,9 +550,9 @@
         if (st.answers.length >= QS.length) go('result'); else { st.i++; render(); window.scrollTo(0, 0); }
       }, 300);
     }
-    else if (a === 'metier') go('fiche', { metier: b.dataset.id, fsel: null, hist: [], ret: b.dataset.ret || 'result' });
-    else if (a === 'voisin') { st.hist.push(st.metier); go('fiche', { metier: b.dataset.id, fsel: null }); }
-    else if (a === 'fback') { if (st.hist.length) go('fiche', { metier: st.hist.pop(), fsel: null }); else go(st.ret === 'pres' ? 'pres' : 'result'); }
+    else if (a === 'metier') go('fiche', { metier: b.dataset.id, fsel: null, hist: [], open: [], ret: b.dataset.ret || 'result' });
+    else if (a === 'voisin') { st.hist.push(st.metier); go('fiche', { metier: b.dataset.id, fsel: null, open: [] }); }
+    else if (a === 'fback') { if (st.hist.length) go('fiche', { metier: st.hist.pop(), fsel: null, open: [] }); else go(st.ret === 'pres' ? 'pres' : 'result'); }
     else if (a === 'toresults') go(st.ret === 'pres' ? 'pres' : 'result');
     else if (a === 'lvl') { st.lvl = b.dataset.k; render(); }
     else if (a === 'toresults2') go('result');
