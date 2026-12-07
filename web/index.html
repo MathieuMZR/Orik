@@ -6,7 +6,13 @@
 <meta name="theme-color" content="#FFFBF4">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>Orik – trouve ta voie après le bac</title>
+<meta name="description" content="Découvre des métiers et des formations qui te ressemblent, à partir de ce que tu aimes.">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Orik">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -22,5 +28,11 @@
 <script src="overrides.js"></script>
 <script src="catalog.js"></script>
 <script src="app.js"></script>
+<script>
+// Hors ligne seulement quand la page est en ligne (pas en double-clic sur le fichier).
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
 </body>
 </html>

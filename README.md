@@ -2,6 +2,12 @@
 
 Appli web mobile d'orientation post-bac (17-18 ans) : questionnaire d'intérêts nuancé, profil, métiers avec compatibilité, formations et coûts, carte des écoles autour d'un lieu.
 
+## En ligne
+
+Adresse : https://mathieumzr.github.io/appfutur/ (publiée par `.github/workflows/pages.yml` à chaque changement de `web/` sur `main`).
+La page s'installe sur l'écran d'accueil (manifest, icônes dans `web/icons/`) et marche hors ligne après une première visite (`web/sw.js`), sauf la carte qui a besoin d'internet.
+Pas de compte, pas de suivi : rien n'est envoyé ni enregistré.
+
 ## Lancer en local
 
 Double-cliquer sur `web/index.html` : il s'ouvre dans le navigateur, sans rien installer.
@@ -20,4 +26,3 @@ Licence des données ONISEP : ODbL. Il faut citer la source et partager sous la 
 
 - Identifier les colonnes réelles du fichier ONISEP et corriger l'import.
 - Valider contenus et coûts, remplir les salaires.
-- Choisir un hébergement (par exemple GitHub Pages sur le dossier `web`).

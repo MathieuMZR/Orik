@@ -1,10 +1,18 @@
 {
-  "name": "AppFutur",
-  "short_name": "AppFutur",
+  "name": "Orik – trouve ta voie après le bac",
+  "short_name": "Orik",
+  "description": "Découvre des métiers et des formations qui te ressemblent, à partir de ce que tu aimes.",
   "lang": "fr",
-  "start_url": ".",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#FFFBF4",
-  "theme_color": "#5B3DF5",
-  "icons": []
+  "theme_color": "#FFFBF4",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
