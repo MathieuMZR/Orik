@@ -4,7 +4,7 @@
   let QS = window.APPFUTUR.QS;
   const app = document.getElementById('app');
   const DEMO = [4, 3, 1, 4, 2, 0, 3, 4, 3, 1, 1, 2];
-  const st = { screen: 'home', i: 0, answers: [], name: 'Méline', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], porigin: 'home', ret: 'result', ville: '', center: null, school: 0 };
+  const st = { screen: 'home', i: 0, answers: [], name: 'Méline', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], pcat: 'sport', porigin: 'home', ret: 'result', ville: '', center: null, school: 0 };
   let etabs = [];
   let dataInfo = { sample: true, source: '' };
   let map = null;
@@ -57,7 +57,17 @@
     ORDER.forEach((k) => { p[k] = mx[k] ? Math.round((s[k] / mx[k]) * 100) : 0; });
     return p;
   }
-  const chosen = () => PASSIONS.filter((x) => st.passions.includes(x.id));
+  // Menu avancé : passions précises (passions_avancees.js), rangées par catégorie puis sous-catégorie.
+  const SUBS = window.PASSIONS_AV || [];
+  const PAV = [];
+  SUBS.forEach((s) => s.items.forEach((x) => PAV.push(Object.assign({}, x, {
+    cat: s.cat, sub: s.sub, essai: x.essai || s.essai, av: true,
+    rx: new RegExp('(?:^|[^a-zà-ÿœ])(?:' + x.kw + ')', 'i')
+  }))));
+  const ALLP = PASSIONS.concat(PAV);
+  const chosen = () => ALLP.filter((x) => st.passions.includes(x.id));
+  const nAv = () => PAV.filter((x) => st.passions.includes(x.id)).length;
+  const pCap = () => (nAv() ? 20 : 15);
   const ALL = (window.CATALOG && window.CATALOG.length) ? window.CATALOG
     : METIERS.map((m) => Object.assign({}, m, { vec: { [m.f]: 0.7, [m.g]: 0.3 }, lvl: 4, salaire: '', secteurs: [] }));
   const PKW = {
@@ -80,9 +90,11 @@
   const PRX = {};
   Object.keys(PKW).forEach((k) => { PRX[k] = new RegExp(PKW[k], 'i'); });
   const hay = (m) => m.nom + ' ' + (m.secteurs || []).join(' ') + ' ' + (m.syn || []).join(' ');
-  function pHit(p, m) { return PRX[p.id] ? PRX[p.id].test(hay(m)) : false; }
+  // Les passions précises ne cherchent que dans le nom du métier et ses synonymes, pour rester ciblées.
+  const hayN = (m) => m._hn || (m._hn = (m.nom + ' ' + (m.syn || []).join(' ')).toLowerCase());
+  function pHit(p, m) { return p.av ? p.rx.test(hayN(m)) : PRX[p.id] ? PRX[p.id].test(hay(m)) : false; }
   function passScore(m) {
-    return chosen().reduce((s, p) => s + (pHit(p, m) ? 2 : 0) + 0.5 * ((m.vec[p.f] || 0) + 0.5 * (m.vec[p.g] || 0)), 0);
+    return chosen().reduce((s, p) => s + (pHit(p, m) ? (p.av ? 3 : 2) : 0) + 0.5 * ((m.vec[p.f] || 0) + 0.5 * (m.vec[p.g] || 0)), 0);
   }
   const nHit = (m) => chosen().filter((p) => pHit(p, m) || (m.vec[p.f] || 0) >= 0.5).length;
   const LVLS = [['all', 'Tous niveaux'], ['bts', 'Jusqu’à bac+2'], ['lic', 'Bac+3 / bac+4'], ['mas', 'Bac+5 et plus']];
@@ -91,8 +103,17 @@
   function pranked() {
     const done = st.answers.length >= QS.length;
     const p = done ? pct() : null;
-    return ALL.map((m) => ({ m, s: passScore(m), n: nHit(m), q: p ? score(m, p) : 0 }))
-      .filter((x) => x.s >= 1.2 && x.n > 0).sort((a, b) => b.s - a.s || b.q - a.q).slice(0, 10);
+    const all = ALL.map((m) => ({ m, s: passScore(m), n: nHit(m), q: p ? score(m, p) : 0 }))
+      .filter((x) => x.s >= 1.2 && x.n > 0).sort((a, b) => b.s - a.s || b.q - a.q);
+    // Chaque passion choisie a au moins un métier dans la liste (les plus précises d'abord), puis on complète par score.
+    const out = [];
+    chosen().sort((a, b) => (b.av ? 1 : 0) - (a.av ? 1 : 0)).forEach((ps) => {
+      if (out.length >= 10) return;
+      const hit = all.find((x) => !out.includes(x) && pHit(ps, x.m));
+      if (hit) out.push(hit);
+    });
+    all.forEach((x) => { if (out.length < 10 && !out.includes(x)) out.push(x); });
+    return out.sort((a, b) => b.s - a.s || b.q - a.q);
   }
   function topFam(list) {
     const c = {};
@@ -101,7 +122,7 @@
   }
   function ranked() {
     const p = pct();
-    return ALL.filter(lvlOk).map((m) => ({ m, match: Math.min(99, Math.round(score(m, p)) + Math.min(15, Math.round(passScore(m) * 3))) }))
+    return ALL.filter(lvlOk).map((m) => ({ m, match: Math.min(99, Math.round(score(m, p)) + Math.min(pCap(), Math.round(passScore(m) * 3))) }))
       .sort((a, b) => b.match - a.match).slice(0, 8);
   }
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -126,6 +147,7 @@
     if (screen === 'fiche') { const m = cur(); return [FAM[m.f].color, FAM[m.f].bg, m.nom]; }
     if (screen === 'ecoles') return ['#1E9E5A', '#DDF5E8', 'Près de chez toi'];
     if (screen === 'passions') return ['#E5487A', '#FFE0EA', 'Tes passions'];
+    if (screen === 'passav') return ['#E5487A', '#FFE0EA', 'En détail'];
     if (screen === 'pres') { const F = FAM[topFam(chosen())]; return [F.color, F.bg, 'Tes pistes']; }
     return ['#17162B', '#FFFBF4', 'Orik'];
   }
@@ -198,7 +220,20 @@
     return `<section class="screen" style="--oc:#E5487A">
       <div class="row"><button class="icon back" data-a="pback" aria-label="Retour">${BACK}</button><h2 style="font-size:28px;line-height:1.1">Tes passions</h2></div>
       <p class="muted">Touche tout ce qui te fait du bien, même les petits plaisirs du quotidien. Tes passions disent beaucoup de toi : elles peuvent devenir un métier, ou t'aider à choisir ta voie.</p>
+      ${SUBS.length ? `<button class="advcard" data-a="passav">${ico('spark', 22)}<span><b>Envie d’aller plus loin ?</b>Le menu avancé te propose ${PAV.length} passions plus précises, rangées par thème, pour affiner encore tes pistes.${nAv() ? ` <em>${nAv()} choisie${nAv() > 1 ? 's' : ''}</em>` : ''}</span></button>` : ''}
       ${PCATS.map((c) => `<div class="col"><h3>${c.nom}</h3><div class="wrap">${PASSIONS.filter((x) => x.cat === c.id).map((x) => `<button class="chip hob" data-a="hob" data-id="${x.id}" aria-pressed="${st.passions.includes(x.id)}" style="--hc:${FAM[x.f].color};--hb:${FAM[x.f].bg}"><i>${ico(x.f, 16)}</i>${x.nom}</button>`).join('')}</div></div>`).join('')}
+      <div class="sticky"><button class="btn pink" data-a="pgo" ${n ? '' : 'disabled'}>${ico('go')}${n ? 'Voir mes pistes (' + n + ')' : 'Choisis au moins une passion pour commencer'}</button></div>
+    </section>`;
+  }
+  function passav() {
+    const n = st.passions.length;
+    const cat = PCATS.find((c) => c.id === st.pcat) || PCATS[0];
+    const cnt = (id) => PAV.filter((x) => x.cat === id && st.passions.includes(x.id)).length;
+    return `<section class="screen" style="--oc:#E5487A">
+      <div class="row"><button class="icon back" data-a="passions" data-b="pres" aria-label="Retour aux passions">${BACK}</button><h2 style="font-size:28px;line-height:1.1">Tes passions en détail</h2></div>
+      <p class="muted">Ici, tu peux être plus précise : pas juste « le sport », mais le sport qui te fait vraiment vibrer. Plus tu choisis ce qui te ressemble, plus tes pistes seront justes. Prends ton temps, rien n’est obligatoire.</p>
+      <div class="ptabs" role="tablist">${PCATS.map((c) => `<button class="chip" role="tab" data-a="pcat" data-k="${c.id}" aria-pressed="${c.id === cat.id}" aria-selected="${c.id === cat.id}">${c.nom}${cnt(c.id) ? `<span class="cnt">${cnt(c.id)}</span>` : ''}</button>`).join('')}</div>
+      ${SUBS.filter((s) => s.cat === cat.id).map((s) => `<div class="subcat"><h3>${s.sub}</h3><div class="wrap">${PAV.filter((x) => x.sub === s.sub && x.cat === s.cat).map((x) => `<button class="chip hob" data-a="hob" data-id="${x.id}" aria-pressed="${st.passions.includes(x.id)}" style="--hc:${FAM[x.f].color};--hb:${FAM[x.f].bg}"><i>${ico(x.f, 16)}</i>${x.nom}</button>`).join('')}</div></div>`).join('')}
       <div class="sticky"><button class="btn pink" data-a="pgo" ${n ? '' : 'disabled'}>${ico('go')}${n ? 'Voir mes pistes (' + n + ')' : 'Choisis au moins une passion pour commencer'}</button></div>
     </section>`;
   }
@@ -214,8 +249,9 @@
       <div class="top" style="background:${F.bg}">${bubs}<p class="muted">Tes passions</p><h2>Ce que tes passions disent de toi</h2>
         <div class="wrap">${sel.map((x) => `<span class="tag" style="background:#fff;border-color:#fff">${x.nom}</span>`).join('')}</div></div>
       <div class="col"><h3>Des métiers où tes passions ont toute leur place</h3>${list.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="--oc:${FAM[x.m.f].color};animation-delay:${n * 60}ms" data-a="metier" data-ret="pres" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}">${x.n} passion${x.n > 1 ? 's' : ''}</span></button>`).join('')}</div>
-      <div class="col"><h3>Pour essayer, sans pression</h3>${sel.map((x) => `<div class="try" style="border-color:${FAM[x.f].bg}"><i style="color:${FAM[x.f].color};background:${FAM[x.f].bg}">${ico(x.f, 18)}</i><span><b>${x.nom}</b>${x.essai}</span></div>`).join('')}</div>
+      <div class="col"><h3>Pour essayer, sans pression</h3>${sel.filter((x, k) => sel.findIndex((y) => y.essai === x.essai) === k).slice(0, 8).map((x) => `<div class="try" style="border-color:${FAM[x.f].bg}"><i style="color:${FAM[x.f].color};background:${FAM[x.f].bg}">${ico(x.f, 18)}</i><span><b>${x.nom}</b>${x.essai}</span></div>`).join('')}</div>
       ${done ? `<button class="btn" data-a="toresults2">${ico('go')}Voir mon profil complet</button>` : `<button class="btn" data-a="start" data-m="short">${ico('go')}Affiner avec le questionnaire</button>`}
+      ${SUBS.length ? `<button class="btn pink" data-a="passav">${ico('spark')}${nAv() ? 'Affiner encore mes passions en détail' : 'Affiner avec le menu passions avancé'}</button>` : ''}
       <button class="btn ghost" data-a="passions" data-b="pres">${ico('spark')}Modifier mes passions</button>
       <p class="small">Ce sont des idées pour t'inspirer, pas des obligations. Prends le temps d'explorer, et regarde sur l'ONISEP si une piste te donne envie d'en savoir plus.</p>
     </section>`;
@@ -252,7 +288,7 @@
       <div class="col" style="gap:12px"><h3>Tes centres d'intérêt</h3>${sorted.map((k) => `<div class="bar"><span class="lab"><i style="color:${FAM[k].color}">${ico(k, 16)}</i>${FAM[k].nom}</span><div><b style="width:${p[k]}%;background:${FAM[k].color};animation-delay:${ORDER.indexOf(k) * 90}ms"></b></div><span data-count="${p[k]}">${p[k]}%</span></div>`).join('')}</div>
       <div class="col"><h3>Des métiers qui pourraient te plaire</h3><div class="wrap">${LVLS.map((l) => `<button class="chip" data-a="lvl" data-k="${l[0]}" aria-pressed="${st.lvl === l[0]}">${l[1]}</button>`).join('')}</div>${r.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="animation-delay:${n * 70}ms" data-a="metier" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}" data-count="${x.match}">${x.match}%</span></button>`).join('')}</div>
       <div class="col"><h3>Des formations à explorer</h3><div class="wrap">${fl.map((k) => `<span class="tag">${FORM[k].court}</span>`).join('')}</div></div>
-      ${st.passions.length ? `<div class="col"><h3>Tes passions</h3><div class="wrap">${chosen().map((x) => `<span class="tag" style="border-color:${FAM[x.f].bg};background:${FAM[x.f].bg}">${x.nom}</span>`).join('')}</div><p class="small">Elles ajoutent jusqu'à 15 points de compatibilité aux métiers liés.</p></div>` : ''}
+      ${st.passions.length ? `<div class="col"><h3>Tes passions</h3><div class="wrap">${chosen().map((x) => `<span class="tag" style="border-color:${FAM[x.f].bg};background:${FAM[x.f].bg}">${x.nom}</span>`).join('')}</div><p class="small">Elles ajoutent jusqu'à ${pCap()} points de compatibilité aux métiers liés${nAv() ? ', grâce à tes passions en détail' : ''}.</p></div>` : ''}
       <button class="btn pink" data-a="passions" data-b="result">${ico('spark')}${st.passions.length ? 'Modifier mes passions' : 'Ajouter mes passions pour mieux te connaître'}</button>
       <button class="btn violet" data-a="ecoles-r">${ico('pin')}Trouver des écoles près de chez moi</button>
       <button class="btn ghost" data-a="restart">${ico('refresh')}Refaire le test quand tu veux</button>
@@ -376,14 +412,14 @@
       if (st.screen === 'quiz') return FAM[QS[Math.min(st.i, QS.length - 1)].f].color;
       if (st.screen === 'result') { const p = pct(); return FAM[ORDER.slice().sort((a, b) => p[b] - p[a])[0]].color; }
       if (st.screen === 'fiche' || st.screen === 'ecoles') return FAM[cur().f].color;
-      if (st.screen === 'passions') return '#E5487A';
+      if (st.screen === 'passions' || st.screen === 'passav') return '#E5487A';
       if (st.screen === 'pres') return FAM[topFam(chosen())].color;
     } catch (e) { /* couleur par défaut */ }
     return '#5B3DF5';
   }
   let lastKey = '';
   function render() {
-    const views = { home, quiz, result: results, fiche, ecoles, passions: passionsScreen, pres };
+    const views = { home, quiz, result: results, fiche, ecoles, passions: passionsScreen, passav, pres };
     document.documentElement.style.setProperty('--ctx', ctxColor());
     const key = st.screen + (st.screen === 'quiz' ? ':' + st.i : '');
     const changed = key !== lastKey;
@@ -434,10 +470,12 @@
     else if (a === 'passions') go('passions', { porigin: b.dataset.b === 'pres' ? st.porigin : (b.dataset.b || 'home') });
     else if (a === 'pback') go(st.porigin === 'result' ? 'result' : 'home');
     else if (a === 'pgo') { if (st.passions.length) go('pres'); }
+    else if (a === 'passav') go('passav');
+    else if (a === 'pcat') { st.pcat = b.dataset.k; render(); }
     else if (a === 'hob') {
       const id = b.dataset.id; const had = st.passions.includes(id);
       st.passions = had ? st.passions.filter((x) => x !== id) : st.passions.concat(id);
-      if (!had) { const p = PASSIONS.find((x) => x.id === id); wave(FAM[p.f].color); buzz(12); }
+      if (!had) { const p = ALLP.find((x) => x.id === id); wave(FAM[p.f].color); buzz(12); }
       render();
     }
     else if (a === 'restart') go('home', { i: 0, answers: [] });
