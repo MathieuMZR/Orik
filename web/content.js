@@ -1,12 +1,12 @@
 // Contenu éditorial : familles d'intérêts, questions, formations, métiers.
 // Coûts et métiers : indicatifs, à valider (ONISEP).
 const FAM = {
-  crea: { nom: 'Créer', titre: 'Esprit créatif', color: '#FF7A45', bg: '#FFE6DA', desc: "Tu as besoin d'imaginer, de fabriquer du beau et de t'exprimer. Les métiers de l'image, du son, de l'écriture ou du design peuvent te plaire." },
-  comp: { nom: 'Comprendre', titre: 'Esprit curieux', color: '#5B3DF5', bg: '#E6E1FF', desc: "Tu aimes chercher, analyser et comprendre comment le monde fonctionne. Sciences, numérique et santé sont des pistes à creuser." },
-  fab: { nom: 'Fabriquer', titre: 'Esprit concret', color: '#1E9E5A', bg: '#DDF5E8', desc: "Tu préfères agir que parler, et voir le résultat de ton travail. Les métiers manuels et techniques te donnent du concret." },
-  aide: { nom: 'Aider', titre: 'Esprit solidaire', color: '#E5487A', bg: '#FFE0EA', desc: "Les autres comptent beaucoup pour toi. Soigner, accompagner ou transmettre : les métiers du lien humain te ressemblent." },
-  lead: { nom: 'Entreprendre', titre: 'Esprit leader', color: '#E09B00', bg: '#FFF1CC', desc: "Tu aimes lancer des projets, convaincre et décider. Commerce, événementiel ou création d'entreprise peuvent te motiver." },
-  orga: { nom: 'Organiser', titre: 'Esprit méthodique', color: '#1A8FB3', bg: '#DDF2F9', desc: "Tu es fiable, précis·e et tu aimes que les choses tournent bien. Gestion, finance et logistique sont faites pour les gens comme toi." }
+  crea: { nom: 'Créer', titre: 'Esprit créatif', color: '#FF7A45', bg: '#FFE6DA', desc: "Tu as besoin d'imaginer, de fabriquer du beau et de t'exprimer. Les métiers de l'image, du son, de l'écriture ou du design peuvent te plaire. C'est une vraie force." },
+  comp: { nom: 'Comprendre', titre: 'Esprit curieux', color: '#5B3DF5', bg: '#E6E1FF', desc: "Tu aimes chercher, analyser et comprendre comment le monde fonctionne. Sciences, numérique et santé sont de belles pistes à creuser." },
+  fab: { nom: 'Fabriquer', titre: 'Esprit concret', color: '#1E9E5A', bg: '#DDF5E8', desc: "Tu préfères agir que parler, et voir le résultat de ton travail. Les métiers manuels et techniques te permettent de créer du concret, et d'en être fier·e." },
+  aide: { nom: 'Aider', titre: 'Esprit solidaire', color: '#E5487A', bg: '#FFE0EA', desc: "Les autres comptent beaucoup pour toi. Soigner, accompagner ou transmettre : les métiers du lien humain te ressemblent. Ta gentillesse est un vrai talent." },
+  lead: { nom: 'Entreprendre', titre: 'Esprit leader', color: '#E09B00', bg: '#FFF1CC', desc: "Tu aimes lancer des projets, convaincre et décider. Commerce, événementiel ou création d'entreprise peuvent te motiver. Tu as de l'élan !" },
+  orga: { nom: 'Organiser', titre: 'Esprit méthodique', color: '#1A8FB3', bg: '#DDF2F9', desc: "Tu es fiable, précis·e et tu aimes que les choses tournent bien. Gestion, finance et logistique pourraient t'aller comme un gant." }
 };
 const ORDER = ['crea', 'comp', 'fab', 'aide', 'lead', 'orga'];
 const LEVELS = ['Pas du tout', 'Pas vraiment', 'Ça dépend', 'Plutôt oui', 'Carrément'];

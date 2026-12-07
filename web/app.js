@@ -121,7 +121,7 @@
     if (screen === 'quiz') return ['#5B3DF5', '#FFE6DA', 'C’est parti !'];
     if (screen === 'result') {
       const p = pct(); const k = ORDER.slice().sort((a, b) => p[b] - p[a])[0];
-      return [FAM[k].color, FAM[k].bg, 'Ton profil'];
+      return [FAM[k].color, FAM[k].bg, 'Voici ton profil'];
     }
     if (screen === 'fiche') { const m = cur(); return [FAM[m.f].color, FAM[m.f].bg, m.nom]; }
     if (screen === 'ecoles') return ['#1E9E5A', '#DDF5E8', 'Près de chez toi'];
@@ -182,13 +182,14 @@
       <div class="bubs" aria-hidden="true">${bubs}</div>
       <div class="logo drop"><img src="logo.png" alt="" width="44" height="44">Orik</div>
       <p class="hello up" style="animation-delay:300ms">Salut ${esc(st.name)} ! 👋</p>
+      <p class="muted up" style="margin-top:-6px;animation-delay:380ms">Contents de te voir ici. On va chercher ensemble ce qui te plaît vraiment, à ton rythme.</p>
       <div class="tiles">${ORDER.map((k, n) => `<div class="tile pop-in" style="background:${FAM[k].bg};animation-delay:${120 + n * 80}ms,${900 + n * 200}ms"><span class="ico" style="color:${FAM[k].color}">${ico(k, 18)}</span>${FAM[k].nom}</div>`).join('')}</div>
       <h1 class="hero" aria-label="Trouve ce qui te fait vibrer.">${words} <span class="w vib" style="animation-delay:${420 + 5 * 70}ms">vibrer.</span></h1>
-      <p class="muted up" style="font-size:16px;animation-delay:900ms">Réponds à 12 ou 30 questions sur ce que tu aimes. On te montre ton profil, des métiers, les formations post-bac pour y aller, leur coût et les écoles près de chez toi.</p>
+      <p class="muted up" style="font-size:16px;animation-delay:900ms">Réponds tranquillement à quelques questions sur ce que tu aimes. Ensuite, on te montre ton profil, des métiers qui pourraient te plaire, les formations pour y arriver, leur coût et les écoles près de chez toi.</p>
       <button class="btn shine up" style="animation-delay:1100ms" data-a="start" data-m="short">${ico('go')}Version rapide · 12 questions</button>
       <button class="btn ghost up" style="animation-delay:1180ms" data-a="start" data-m="long">${ico('list')}Version complète · 30 questions</button>
-      <p class="small up" style="text-align:center;animation-delay:1250ms">3 à 8 minutes · pas de bonne ou de mauvaise réponse · rien n'est enregistré</p>
-      <button class="btn pink up" style="animation-delay:1220ms" data-a="passions" data-b="home">${ico('spark')}Explorer par mes passions</button>
+      <p class="small up" style="text-align:center;animation-delay:1250ms">3 à 8 minutes · aucune mauvaise réponse, juste toi · rien n'est enregistré</p>
+      <button class="btn pink up" style="animation-delay:1220ms" data-a="passions" data-b="home">${ico('spark')}Partir de mes passions</button>
       <button class="link up" style="animation-delay:1300ms" data-a="demo">${ico('eye', 18)}Voir un exemple de résultat</button>
     </section>`;
   }
@@ -196,9 +197,9 @@
     const n = st.passions.length;
     return `<section class="screen" style="--oc:#E5487A">
       <div class="row"><button class="icon back" data-a="pback" aria-label="Retour">${BACK}</button><h2 style="font-size:28px;line-height:1.1">Tes passions</h2></div>
-      <p class="muted">Touche tout ce que tu aimes faire, même « pour le plaisir ». Une passion peut devenir un métier, ou t'aider à choisir une formation.</p>
+      <p class="muted">Touche tout ce qui te fait du bien, même les petits plaisirs du quotidien. Tes passions disent beaucoup de toi : elles peuvent devenir un métier, ou t'aider à choisir ta voie.</p>
       ${PCATS.map((c) => `<div class="col"><h3>${c.nom}</h3><div class="wrap">${PASSIONS.filter((x) => x.cat === c.id).map((x) => `<button class="chip hob" data-a="hob" data-id="${x.id}" aria-pressed="${st.passions.includes(x.id)}" style="--hc:${FAM[x.f].color};--hb:${FAM[x.f].bg}"><i>${ico(x.f, 16)}</i>${x.nom}</button>`).join('')}</div></div>`).join('')}
-      <div class="sticky"><button class="btn pink" data-a="pgo" ${n ? '' : 'disabled'}>${ico('go')}${n ? 'Voir mes pistes (' + n + ')' : 'Choisis au moins une passion'}</button></div>
+      <div class="sticky"><button class="btn pink" data-a="pgo" ${n ? '' : 'disabled'}>${ico('go')}${n ? 'Voir mes pistes (' + n + ')' : 'Choisis au moins une passion pour commencer'}</button></div>
     </section>`;
   }
   function pres() {
@@ -210,14 +211,21 @@
     const bubs = [[10, 10, 80, 0], [72, 6, 110, 1.2], [60, 60, 60, 0.6], [4, 64, 50, 2]].map((b) => `<i class="bub" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}px;height:${b[2]}px;animation-duration:${6 + b[3]}s;animation-delay:-${b[3]}s;background:${b[2] > 70 ? F.color + '33' : 'rgba(255,255,255,.65)'}"></i>`).join('');
     return `<section class="screen" style="--oc:${F.color}">
       <div class="row"><button class="icon back" data-a="passions" data-b="pres" aria-label="Modifier mes passions">${BACK}</button></div>
-      <div class="top" style="background:${F.bg}">${bubs}<p class="muted">Tes passions</p><h2>Ce que tes passions racontent</h2>
+      <div class="top" style="background:${F.bg}">${bubs}<p class="muted">Tes passions</p><h2>Ce que tes passions disent de toi</h2>
         <div class="wrap">${sel.map((x) => `<span class="tag" style="background:#fff;border-color:#fff">${x.nom}</span>`).join('')}</div></div>
-      <div class="col"><h3>Des métiers où tes passions comptent</h3>${list.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="--oc:${FAM[x.m.f].color};animation-delay:${n * 60}ms" data-a="metier" data-ret="pres" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}">${x.n} passion${x.n > 1 ? 's' : ''}</span></button>`).join('')}</div>
-      <div class="col"><h3>Pour t'y essayer</h3>${sel.map((x) => `<div class="try" style="border-color:${FAM[x.f].bg}"><i style="color:${FAM[x.f].color};background:${FAM[x.f].bg}">${ico(x.f, 18)}</i><span><b>${x.nom}</b>${x.essai}</span></div>`).join('')}</div>
+      <div class="col"><h3>Des métiers où tes passions ont toute leur place</h3>${list.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="--oc:${FAM[x.m.f].color};animation-delay:${n * 60}ms" data-a="metier" data-ret="pres" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}">${x.n} passion${x.n > 1 ? 's' : ''}</span></button>`).join('')}</div>
+      <div class="col"><h3>Pour essayer, sans pression</h3>${sel.map((x) => `<div class="try" style="border-color:${FAM[x.f].bg}"><i style="color:${FAM[x.f].color};background:${FAM[x.f].bg}">${ico(x.f, 18)}</i><span><b>${x.nom}</b>${x.essai}</span></div>`).join('')}</div>
       ${done ? `<button class="btn" data-a="toresults2">${ico('go')}Voir mon profil complet</button>` : `<button class="btn" data-a="start" data-m="short">${ico('go')}Affiner avec le questionnaire</button>`}
       <button class="btn ghost" data-a="passions" data-b="pres">${ico('spark')}Modifier mes passions</button>
-      <p class="small">Les passions donnent des pistes, pas des certitudes : les métiers proposés sont des exemples, à explorer avec l'ONISEP.</p>
+      <p class="small">Ce sont des idées pour t'inspirer, pas des obligations. Prends le temps d'explorer, et regarde sur l'ONISEP si une piste te donne envie d'en savoir plus.</p>
     </section>`;
+  }
+  function cheer() {
+    const n = QS.length, i = st.i;
+    if (i === 0) return 'Prends ton temps, il n’y a pas de mauvaise réponse. Est-ce que ça te ressemble ?';
+    if (i === n - 1) return 'Dernière question, tu y es presque ! Est-ce que ça te ressemble ?';
+    if (i === Math.floor(n / 2)) return 'Déjà la moitié, bravo ! Est-ce que ça te ressemble ?';
+    return 'Est-ce que ça te ressemble ? Écoute ce que tu ressens.';
   }
   function quiz() {
     const q = QS[st.i];
@@ -225,7 +233,7 @@
     return `<section class="screen">
       <div class="row"><button class="icon back" data-a="qback" aria-label="Question précédente">${BACK}</button>
         <div class="progress"><b style="width:${Math.round((st.i / QS.length) * 100)}%"></b></div><b>${st.i + 1}/${QS.length}</b></div>
-      <div class="qcard qin" style="background:${FAM[q.f].bg};animation-delay:${dl}ms"><span class="pill pillin" style="animation-delay:${dl + 250}ms">${ico(q.f, 16)}Question ${st.i + 1}</span><h2 class="qtxt" style="animation-delay:${dl + 200}ms">${esc(q.t)}</h2><p class="muted qtxt" style="animation-delay:${dl + 380}ms">Dans quelle mesure ça te ressemble ?</p></div>
+      <div class="qcard qin" style="background:${FAM[q.f].bg};animation-delay:${dl}ms"><span class="pill pillin" style="animation-delay:${dl + 250}ms">${ico(q.f, 16)}Question ${st.i + 1}</span><h2 class="qtxt" style="animation-delay:${dl + 200}ms">${esc(q.t)}</h2><p class="muted qtxt" style="animation-delay:${dl + 380}ms">${cheer()}</p></div>
       <div class="col" style="gap:8px">${LEVELS.map((l, v) => `<button class="opt optin" style="animation-delay:${dl + 260 + v * 70}ms" data-a="ans" data-v="${v}" aria-pressed="${st.answers[st.i] === v}">${l}</button>`).join('')}</div>
     </section>`;
   }
@@ -239,15 +247,15 @@
     const bubbles = [[18, 8, 70, 0, 7], [70, 14, 46, 1.2, 6], [84, 58, 90, 0.5, 9], [8, 62, 54, 2, 8], [44, 76, 34, 0.8, 5], [58, 38, 22, 1.6, 6]]
       .map((b) => `<i class="bub" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}px;height:${b[2]}px;animation-duration:${b[4]}s;animation-delay:-${b[3]}s;background:${b[2] > 50 ? top.color + '33' : 'rgba(255,255,255,.65)'}"></i>`).join('');
     return `<section class="screen" style="--oc:${top.color}">
-      <div class="top" style="background:${top.bg}">${bubbles}<b style="font-size:14px">${st.name.trim() ? 'Bravo ' + esc(st.name.trim()) + ' !' : 'Bravo !'}</b>
-        <p class="muted">Ton profil</p><h2>${top.titre} &amp; ${second.nom.toLowerCase()}</h2><p style="line-height:1.5">${top.desc}</p></div>
+      <div class="top" style="background:${top.bg}">${bubbles}<b style="font-size:14px">${st.name.trim() ? 'Bravo ' + esc(st.name.trim()) + ', merci d’avoir joué le jeu !' : 'Bravo, merci d’avoir joué le jeu !'}</b>
+        <p class="muted">Voici ton profil</p><h2>${top.titre} &amp; ${second.nom.toLowerCase()}</h2><p style="line-height:1.5">${top.desc}</p><p class="small" style="margin-top:6px">Ce n'est pas une étiquette, c'est un point de départ. Tu as le droit de changer d'avis en chemin.</p></div>
       <div class="col" style="gap:12px"><h3>Tes centres d'intérêt</h3>${sorted.map((k) => `<div class="bar"><span class="lab"><i style="color:${FAM[k].color}">${ico(k, 16)}</i>${FAM[k].nom}</span><div><b style="width:${p[k]}%;background:${FAM[k].color};animation-delay:${ORDER.indexOf(k) * 90}ms"></b></div><span data-count="${p[k]}">${p[k]}%</span></div>`).join('')}</div>
-      <div class="col"><h3>Des métiers pour toi</h3><div class="wrap">${LVLS.map((l) => `<button class="chip" data-a="lvl" data-k="${l[0]}" aria-pressed="${st.lvl === l[0]}">${l[1]}</button>`).join('')}</div>${r.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="animation-delay:${n * 70}ms" data-a="metier" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}" data-count="${x.match}">${x.match}%</span></button>`).join('')}</div>
+      <div class="col"><h3>Des métiers qui pourraient te plaire</h3><div class="wrap">${LVLS.map((l) => `<button class="chip" data-a="lvl" data-k="${l[0]}" aria-pressed="${st.lvl === l[0]}">${l[1]}</button>`).join('')}</div>${r.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="animation-delay:${n * 70}ms" data-a="metier" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}" data-count="${x.match}">${x.match}%</span></button>`).join('')}</div>
       <div class="col"><h3>Des formations à explorer</h3><div class="wrap">${fl.map((k) => `<span class="tag">${FORM[k].court}</span>`).join('')}</div></div>
       ${st.passions.length ? `<div class="col"><h3>Tes passions</h3><div class="wrap">${chosen().map((x) => `<span class="tag" style="border-color:${FAM[x.f].bg};background:${FAM[x.f].bg}">${x.nom}</span>`).join('')}</div><p class="small">Elles ajoutent jusqu'à 15 points de compatibilité aux métiers liés.</p></div>` : ''}
-      <button class="btn pink" data-a="passions" data-b="result">${ico('spark')}${st.passions.length ? 'Modifier mes passions' : 'Ajouter mes passions pour affiner'}</button>
+      <button class="btn pink" data-a="passions" data-b="result">${ico('spark')}${st.passions.length ? 'Modifier mes passions' : 'Ajouter mes passions pour mieux te connaître'}</button>
       <button class="btn violet" data-a="ecoles-r">${ico('pin')}Trouver des écoles près de chez moi</button>
-      <button class="btn ghost" data-a="restart">${ico('refresh')}Refaire le test</button>
+      <button class="btn ghost" data-a="restart">${ico('refresh')}Refaire le test quand tu veux</button>
     </section>`;
   }
   function chips(m, withAll) {
@@ -292,7 +300,7 @@
           <a class="linkbtn" href="https://www.parcoursup.gouv.fr/" target="_blank" rel="noopener">${ico('search', 18)}Parcoursup : chercher une formation<span style="flex:1"></span>${ico('ext', 16)}</a></div>
         <button class="btn violet" data-a="ecoles-f">${ico('pin')}Trouver des écoles près de chez moi</button>
         <button class="btn" data-a="fav">${ico('aide')}${fav ? 'Retirer de mes pistes' : 'Ajouter à mes pistes'}</button>
-        <button class="link" data-a="toresults">Voir d'autres métiers</button>
+        <button class="link" data-a="toresults">Découvrir d'autres métiers</button>
       </div></section>`;
   }
   function nearby() {
@@ -313,7 +321,7 @@
         <button class="link" data-a="geo" style="justify-content:flex-start">${ico('locate', 18)}Utiliser ma position</button></div>
       <div class="wrap">${chips(m, false)}</div>
       <div id="map" role="region" aria-label="Carte des établissements"></div>
-      <div class="col" id="schools">${st.center ? (list.length ? list.map((e, n) => `<button class="school" data-a="school" data-n="${n}" aria-pressed="${st.school === n}"><b>${esc(e.nom)}</b><span>${esc(e.formation || FORM[key].nom)} · ${esc(e.statut)} · ${esc(e.ville)} · ${e.d.toFixed(1)} km</span><span style="font-weight:600;color:#17162B">${e.cout == null ? 'NDA · à demander à l’établissement' : eur(e.cout)}</span></button>`).join('') : '<p class="muted">Aucun établissement trouvé pour cette formation autour de ce lieu.</p>') : '<p class="muted">Indique ta ville ou utilise ta position pour voir les écoles les plus proches.</p>'}</div>
+      <div class="col" id="schools">${st.center ? (list.length ? list.map((e, n) => `<button class="school" data-a="school" data-n="${n}" aria-pressed="${st.school === n}"><b>${esc(e.nom)}</b><span>${esc(e.formation || FORM[key].nom)} · ${esc(e.statut)} · ${esc(e.ville)} · ${e.d.toFixed(1)} km</span><span style="font-weight:600;color:#17162B">${e.cout == null ? 'NDA · à demander à l’établissement' : eur(e.cout)}</span></button>`).join('') : '<p class="muted">Pas encore d’école trouvée pour cette formation autour de ce lieu. Essaie une ville voisine, ou choisis une autre formation juste au-dessus.</p>') : '<p class="muted">Dis-nous ta ville ou utilise ta position, et on te montre les écoles les plus proches.</p>'}</div>
       <a class="linkbtn" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(FORM[key].court + ' ' + (st.ville || 'France'))}" target="_blank" rel="noopener">${ico('pin', 18)}Chercher aussi sur OpenStreetMap<span style="flex:1"></span>${ico('ext', 16)}</a>
       <p class="est">Coûts estimés, issus de données ONISEP : ils peuvent varier selon l'année, le statut et ta situation. NDA = Pas de donnée disponible.</p>
       <p class="small">${dataInfo.source ? 'Source : ' + esc(dataInfo.source) : ''} Fond de carte © Esri.</p>
@@ -337,7 +345,7 @@
   }
   function drawMap() {
     const el = document.getElementById('map');
-    if (!el || typeof L === 'undefined') { if (el) el.textContent = 'La carte est indisponible hors connexion.'; return; }
+    if (!el || typeof L === 'undefined') { if (el) el.textContent = 'La carte a besoin d’internet pour s’afficher. La liste des écoles juste en dessous marche quand même.'; return; }
     if (map) { map.remove(); map = null; }
     const { list } = nearby();
     const c = st.center || { lat: 46.6, lon: 2.4 };
@@ -359,7 +367,7 @@
     if (!q) return;
     const hit = etabs.filter((e) => e.ville.toLowerCase().includes(q) || String(e.cp).startsWith(q));
     if (hit.length) st.center = { lat: hit.reduce((a, e) => a + e.lat, 0) / hit.length, lon: hit.reduce((a, e) => a + e.lon, 0) / hit.length };
-    else { st.center = null; alert('Lieu introuvable dans les données. Essaie une grande ville ou un code postal.'); }
+    else { st.center = null; alert('Oups, on ne trouve pas ce lieu. Essaie une grande ville proche ou ton code postal.'); }
     st.school = 0;
   }
 
@@ -441,8 +449,8 @@
     else if (a === 'search') { locate(); render(); }
     else if (a === 'school') selectSchool(Number(b.dataset.n), false);
     else if (a === 'geo') {
-      if (!navigator.geolocation) return alert('La géolocalisation n’est pas disponible sur cet appareil.');
-      navigator.geolocation.getCurrentPosition((p) => { st.center = { lat: p.coords.latitude, lon: p.coords.longitude }; st.ville = 'ma position'; st.school = 0; render(); }, () => alert('Position refusée. Tape ta ville à la place.'));
+      if (!navigator.geolocation) return alert('La position n’est pas disponible sur cet appareil. Tape ta ville, ça marche aussi !');
+      navigator.geolocation.getCurrentPosition((p) => { st.center = { lat: p.coords.latitude, lon: p.coords.longitude }; st.ville = 'ma position'; st.school = 0; render(); }, () => alert('Pas de souci ! Tape simplement ta ville à la place.'));
     }
   }
   const PRESS = 'button,.linkbtn,.tile,.card,.school';
