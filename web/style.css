@@ -87,7 +87,7 @@ h3{letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){#app>*,.progress b,.bar b{animation:none;transition:none}}
 
 /* ---- Toucher : ondes, transitions, pop, confettis ---- */
-.rip{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:color-mix(in srgb,var(--ctx,#5B3DF5) 55%,#fff);opacity:.6;pointer-events:none;animation:rip .6s ease-out forwards;z-index:0}
+.rip{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:color-mix(in srgb,var(--ctx,#5B3DF5) 55%,#fff);opacity:.7;pointer-events:none;animation:rip .6s ease-out forwards;z-index:0}
 @keyframes rip{to{transform:scale(26);opacity:0}}
 .opt.pop{animation:pop .3s cubic-bezier(.3,1.7,.5,1)}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}

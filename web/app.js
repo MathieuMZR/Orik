@@ -447,6 +447,33 @@
     }
   }
   const PRESS = 'button,.linkbtn,.tile,.card,.school';
+  // Couleur de l'onde : la couleur du bouton touché, en plus clair.
+  // Fond coloré d'abord ; si le fond est blanc ou transparent, on prend la bordure ;
+  // sinon la couleur de l'écran (--ctx).
+  function rgbOf(c) {
+    const m = c && c.match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+    const a = v.length > 3 ? v[3] : 1;
+    if (a < 0.3) return null;
+    const lum = (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]) / 255;
+    const mx = Math.max(v[0], v[1], v[2]), sat = mx ? (mx - Math.min(v[0], v[1], v[2])) / mx : 0;
+    if (lum > 0.82 && sat < 0.08) return null; // blanc, crème, gris très clair : pas de vraie couleur
+    return v.slice(0, 3);
+  }
+  function rippleColor(b) {
+    const cs = getComputedStyle(b);
+    let rgb = rgbOf(cs.backgroundColor);
+    if (!rgb) {
+      const grad = cs.backgroundImage.match(/rgba?\([^)]+\)/);
+      if (grad) rgb = rgbOf(grad[0]);
+    }
+    if (!rgb && parseFloat(cs.borderTopWidth) > 0) rgb = rgbOf(cs.borderTopColor);
+    if (!rgb) rgb = rgbOf(getComputedStyle(document.documentElement).getPropertyValue('--ctx').trim().replace(/^#(..)(..)(..)$/, (_, r, g, bb) => 'rgb(' + [r, g, bb].map((h) => parseInt(h, 16)).join(',') + ')')) || [91, 61, 245];
+    // plus clair : on mélange avec du blanc
+    const light = rgb.map((x) => Math.round(x + (255 - x) * 0.5));
+    return 'rgb(' + light.join(',') + ')';
+  }
   app.addEventListener('pointerdown', (e) => {
     const b = e.target.closest(PRESS);
     if (!b) return;
@@ -455,6 +482,7 @@
     const r = b.getBoundingClientRect();
     const s = document.createElement('i');
     s.className = 'rip';
+    s.style.background = rippleColor(b);
     s.style.left = (e.clientX - r.left) + 'px';
     s.style.top = (e.clientY - r.top) + 'px';
     b.appendChild(s);
