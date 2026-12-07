@@ -4,7 +4,7 @@
   let QS = window.APPFUTUR.QS;
   const app = document.getElementById('app');
   const DEMO = [4, 3, 1, 4, 2, 0, 3, 4, 3, 1, 1, 2];
-  const st = { screen: 'home', i: 0, answers: [], name: '', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], porigin: 'home', ret: 'result', ville: '', center: null, school: 0 };
+  const st = { screen: 'home', i: 0, answers: [], name: 'Méline', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], porigin: 'home', ret: 'result', ville: '', center: null, school: 0 };
   let etabs = [];
   let dataInfo = { sample: true, source: '' };
   let map = null;
@@ -181,10 +181,10 @@
     return `<section class="screen home">
       <div class="bubs" aria-hidden="true">${bubs}</div>
       <div class="logo drop"><img src="logo.png" alt="" width="44" height="44">Orik</div>
+      <p class="hello up" style="animation-delay:300ms">Salut ${esc(st.name)} ! 👋</p>
       <div class="tiles">${ORDER.map((k, n) => `<div class="tile pop-in" style="background:${FAM[k].bg};animation-delay:${120 + n * 80}ms,${900 + n * 200}ms"><span class="ico" style="color:${FAM[k].color}">${ico(k, 18)}</span>${FAM[k].nom}</div>`).join('')}</div>
       <h1 class="hero" aria-label="Trouve ce qui te fait vibrer.">${words} <span class="w vib" style="animation-delay:${420 + 5 * 70}ms">vibrer.</span></h1>
       <p class="muted up" style="font-size:16px;animation-delay:900ms">Réponds à 12 ou 30 questions sur ce que tu aimes. On te montre ton profil, des métiers, les formations post-bac pour y aller, leur coût et les écoles près de chez toi.</p>
-      <div class="col up" style="animation-delay:1000ms"><label for="prenom">Ton prénom (facultatif)</label><input id="prenom" type="text" placeholder="Ex. Inès" value="${esc(st.name)}"></div>
       <button class="btn shine up" style="animation-delay:1100ms" data-a="start" data-m="short">${ico('go')}Version rapide · 12 questions</button>
       <button class="btn ghost up" style="animation-delay:1180ms" data-a="start" data-m="long">${ico('list')}Version complète · 30 questions</button>
       <p class="small up" style="text-align:center;animation-delay:1250ms">3 à 8 minutes · pas de bonne ou de mauvaise réponse · rien n'est enregistré</p>
@@ -388,7 +388,6 @@
   }
 
   app.addEventListener('input', (e) => {
-    if (e.target.id === 'prenom') st.name = e.target.value;
     if (e.target.id === 'ville') st.ville = e.target.value;
   });
   app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'ville') { locate(); render(); } });
