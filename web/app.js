@@ -262,6 +262,7 @@
       <p class="small up" style="text-align:center;animation-delay:1250ms">3 à 8 minutes · aucune mauvaise réponse, juste toi · rien n'est enregistré</p>
       <button class="btn pink up" style="animation-delay:1220ms" data-a="passions" data-b="home">${ico('spark')}Partir de mes passions</button>
       <button class="link up" style="animation-delay:1300ms" data-a="demo">${ico('eye', 18)}Voir un exemple de résultat</button>
+      <p class="sub up" style="text-align:center;font-size:12px;animation-delay:1400ms">Données : <a href="https://www.onisep.fr" target="_blank" rel="noopener">ONISEP</a>, sous licence <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>. Aucun compte, aucun suivi.</p>
     </section>`;
   }
   function passionsScreen() {
