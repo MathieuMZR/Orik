@@ -4,7 +4,7 @@
   let QS = window.APPFUTUR.QS;
   const app = document.getElementById('app');
   const DEMO = [4, 3, 1, 4, 2, 0, 3, 4, 3, 1, 1, 2];
-  const st = { screen: 'home', i: 0, answers: [], name: 'Méline', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], pcat: 'sport', porigin: 'home', ret: 'result', ville: '', center: null, school: 0 };
+  const st = { screen: 'home', i: 0, answers: [], name: 'Méline', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], pcat: 'sport', porigin: 'home', ret: 'result', hist: [], ville: '', center: null, school: 0 };
   let etabs = [];
   let dataInfo = { sample: true, source: '' };
   let map = null;
@@ -70,6 +70,55 @@
   const pCap = () => (nAv() ? 20 : 15);
   const ALL = (window.CATALOG && window.CATALOG.length) ? window.CATALOG
     : METIERS.map((m) => Object.assign({}, m, { vec: { [m.f]: 0.7, [m.g]: 0.3 }, lvl: 4, salaire: '', secteurs: [] }));
+  // Réorientations « au cas où » : 3 métiers voisins calculés automatiquement pour chaque fiche.
+  // Proximité = centres d'intérêt ONISEP et secteurs en commun (les plus rares comptent davantage),
+  // familles d'intérêts, mots du nom, formations communes et niveau d'études proche. Mis en cache.
+  const VCACHE = {};
+  const inter = (a, b) => (a || []).filter((x) => (b || []).includes(x));
+  const STOP = /^(de|du|des|la|le|les|en|et|à|au|aux|d|l|chef|cheffe|agent|agente|responsable|technicien|technicienne|ingénieur|ingénieure|assistant|assistante|conseiller|conseillère|chargé|chargée)$/;
+  const words = (s) => String(s || '').toLowerCase().replace(/\/[a-zéèêàç]+|·[a-zé]+|\(.*?\)|'/g, ' ').split(/[^a-zà-ÿœ]+/).filter((w) => w.length > 2 && !STOP.test(w));
+  let IDF = null;
+  function idf() {
+    const c = {};
+    ALL.forEach((o) => (o.ci || []).concat(o.secteurs || []).forEach((k) => { c[k] = (c[k] || 0) + 1; }));
+    IDF = {};
+    Object.keys(c).forEach((k) => { IDF[k] = Math.log(ALL.length / c[k]); });
+  }
+  const wj = (a, b) => {
+    const A = a || [], B = b || [];
+    const u = Array.from(new Set(A.concat(B)));
+    const tot = u.reduce((s, k) => s + (IDF[k] || 1), 0);
+    return tot ? inter(A, B).reduce((s, k) => s + (IDF[k] || 1), 0) / tot : 0;
+  };
+  function voisins(m) {
+    if (VCACHE[m.id]) return VCACHE[m.id];
+    if (!IDF) idf();
+    const n2 = (v) => Math.sqrt(Object.values(v).reduce((s, x) => s + x * x, 0)) || 1;
+    const cos = (o) => Object.keys(m.vec).reduce((s, f) => s + m.vec[f] * (o.vec[f] || 0), 0) / (n2(m.vec) * n2(o.vec));
+    const mw = words(m.nom);
+    const cands = ALL.filter((o) => o.id !== m.id && o.nom !== m.nom).map((o) => {
+      const d = o.lvl - m.lvl;
+      const lv = d === 0 ? 1 : Math.abs(d) === 1 ? 0.85 : d === -2 ? 0.5 : d === 2 ? 0.35 : 0;
+      const ci = wj(m.ci, o.ci), se = wj(m.secteurs, o.secteurs), fk = wj(m.fk, o.fk);
+      const nw = inter(mw, words(o.nom)).length ? 1 : 0;
+      const s = 0.3 * ci + 0.22 * se + 0.12 * cos(o) + 0.08 * fk + 0.2 * lv + 0.08 * nw;
+      return { o, s, ci, se, nw, d };
+    }).filter((x) => x.s > 0.15).sort((a, b) => b.s - a.s);
+    const out = [];
+    let same = 0;
+    for (const x of cands) {
+      if (out.length >= 3) break;
+      if (x.nw) { if (same) continue; same++; } // une seule variante du même métier, le reste ailleurs
+      out.push(x);
+    }
+    out.forEach((x) => {
+      const secs = inter(m.secteurs, x.o.secteurs).sort((a, b) => (IDF[b] || 0) - (IDF[a] || 0));
+      const why = x.nw ? 'Une variante de ton métier' : secs.length && x.se >= x.ci ? 'Même secteur : ' + secs[0].toLowerCase()
+        : x.ci > 0 ? 'Les mêmes envies au départ' : 'Des qualités proches';
+      x.why = why + ' · ' + (x.d === 0 ? 'même niveau d’études' : x.d < 0 ? 'des études plus courtes' : 'un peu plus d’études');
+    });
+    return (VCACHE[m.id] = out);
+  }
   const PKW = {
     sport_equipe: 'sport|entra[iî]n|animateur|coach', sport_solo: 'sport|entra[iî]n|coach|kin[ée]|physique',
     scene: 'spectacle|danse|th[ée][aâ]tre|com[ée]dien|sc[èe]ne|artiste', dessin: 'dessin|illustr|graphi|design|architect|anim',
@@ -312,9 +361,10 @@
       c = { title: 'Coût général pour ce métier', duree: m.fk.length + ' voies possibles : ' + m.fk.map((k) => FORM[k].court).join(', '), pub: pu ? range(pu) : 'Non concerné', priv: range(merge(m.fk, 'priv')), note: "Choisis une formation ci-dessus pour voir son coût précis. L'alternance peut réduire le coût à zéro.", link: 'https://www.onisep.fr/recherche?context=metier&text=' + q, label: 'Voir le métier sur l’ONISEP' };
     }
     const fav = st.favs.includes(m.id);
+    const vs = voisins(m);
     return `<section>
       <div class="head" style="background:${f.bg}">
-        <div class="row" style="justify-content:space-between"><button class="icon back" data-a="toresults" aria-label="Retour aux résultats">${BACK}</button>
+        <div class="row" style="justify-content:space-between"><button class="icon back" data-a="fback" aria-label="${st.hist.length ? 'Revenir au métier d’avant' : 'Retour aux résultats'}">${BACK}</button>
         <button class="icon" data-a="fav" aria-pressed="${fav}" aria-label="${fav ? 'Retirer de mes pistes' : 'Ajouter à mes pistes'}" style="color:#D6336C">${fav ? '♥' : '♡'}</button></div>
         <span class="pill" style="color:${f.color}">${ico(m.f, 16)}<span style="color:#17162B">${f.nom}</span></span><h2>${m.nom}</h2><p style="line-height:1.5">${esc(m.resume)}</p>
         <div class="facts"><div><small>Niveau d'études</small><b>${m.niveau}</b></div><div><small>Salaire débutant</small><b>${m.salaire ? esc(m.salaire.replace(/^A partir de/i, 'Dès')) : 'NDA'}</b></div></div>
@@ -331,6 +381,7 @@
           <span class="small">Montants indicatifs par an, hors logement et vie quotidienne. À vérifier sur le site de l'établissement.</span>
           <p class="est">Coûts estimés : ils peuvent varier selon l'établissement, le statut, ta situation (bourse, alternance), la région et l'année.</p></div>
         ${m.onisep ? '<p class="small">Fiche métier : ONISEP (licence ODbL). Pistes de formations déduites du niveau et du secteur du métier.</p>' : ''}
+        ${vs.length ? `<div class="col autres"><h3>Et si ça ne te plaît pas ?</h3><p class="muted" style="line-height:1.45;margin:0">Pas de souci, ${st.name}, ça arrive à tout le monde ! Voici 3 pistes proches vers lesquelles tu pourrais bifurquer facilement.</p>${vs.map((x, n) => `<button class="card" style="--oc:${FAM[x.o.f].color};animation-delay:${n * 60}ms" data-a="voisin" data-id="${x.o.id}"><span class="ini" style="background:${FAM[x.o.f].bg}">${esc(x.o.nom[0])}</span><span class="t"><b>${esc(x.o.nom)}</b><span>${esc(x.why)}</span></span><span class="go" style="color:${FAM[x.o.f].color}">›</span></button>`).join('')}</div>` : ''}
         <div class="col" style="gap:8px"><h3>Pour aller plus loin</h3>
           <a class="linkbtn" href="https://www.onisep.fr/recherche?context=metier&text=${q}" target="_blank" rel="noopener">${ico('book', 18)}Fiche métier sur l'ONISEP<span style="flex:1"></span>${ico('ext', 16)}</a>
           <a class="linkbtn" href="https://www.parcoursup.gouv.fr/" target="_blank" rel="noopener">${ico('search', 18)}Parcoursup : chercher une formation<span style="flex:1"></span>${ico('ext', 16)}</a></div>
@@ -463,7 +514,9 @@
         if (st.answers.length >= QS.length) go('result'); else { st.i++; render(); window.scrollTo(0, 0); }
       }, 300);
     }
-    else if (a === 'metier') go('fiche', { metier: b.dataset.id, fsel: null, ret: b.dataset.ret || 'result' });
+    else if (a === 'metier') go('fiche', { metier: b.dataset.id, fsel: null, hist: [], ret: b.dataset.ret || 'result' });
+    else if (a === 'voisin') { st.hist.push(st.metier); go('fiche', { metier: b.dataset.id, fsel: null }); }
+    else if (a === 'fback') { if (st.hist.length) go('fiche', { metier: st.hist.pop(), fsel: null }); else go(st.ret === 'pres' ? 'pres' : 'result'); }
     else if (a === 'toresults') go(st.ret === 'pres' ? 'pres' : 'result');
     else if (a === 'lvl') { st.lvl = b.dataset.k; render(); }
     else if (a === 'toresults2') go('result');

@@ -205,3 +205,7 @@ h3{letter-spacing:-.01em}
 .ptabs .chip[aria-pressed=true] .cnt{background:#fff;color:#E5487A}
 .subcat{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;background:#fff;border:2px solid #F1EDE3}
 .subcat h3{margin:0}
+/* Réorientations : pistes voisines en bas de fiche */
+.autres{gap:10px}
+.autres .go{font-size:26px;font-weight:700;line-height:1;padding:0 4px}
+.autres .card .t span{line-height:1.35}
