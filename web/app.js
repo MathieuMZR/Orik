@@ -8,6 +8,15 @@
   // Favoris gardés sur le téléphone (stockage local du navigateur), sans compte.
   const FKEY = 'orik.favs';
   try { const f = JSON.parse(localStorage.getItem(FKEY) || '[]'); if (Array.isArray(f)) st.favs = f.filter((x) => typeof x === 'string'); } catch (e) { /* pas de stockage : favoris le temps de la session */ }
+ // Dernier test fait (réponses, version courte ou longue, passions), gardé sur le téléphone.
+  const LKEY = 'orik.last';
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (!last || !Array.isArray(last.answers)) last = null; } catch (e) { last = null; }
+  function saveLast() {
+    if (st.demo || st.answers.length < QS.length) return;
+    last = { answers: st.answers.slice(), m: QS === window.APPFUTUR.QSL ? 'long' : 'short', passions: st.passions.slice(), date: Date.now() };
+    try { localStorage.setItem(LKEY, JSON.stringify(last)); } catch (e) { /* ignoré */ }
+  }
   const saveFavs = () => { try { localStorage.setItem(FKEY, JSON.stringify(st.favs)); } catch (e) { /* ignoré */ } };
   let etabs = [];
   let dataInfo = { sample: true, source: '' };
@@ -186,6 +195,10 @@
     busy = true;
     const w = document.createElement('div');
     w.className = 'wipe';
+    // Sur mobile, la barre d'adresse change la hauteur visible : on cale le bandeau sur la zone vraiment affichée
+    // pour que le texte reste au centre de l'écran.
+    const vv = window.visualViewport;
+    if (vv) w.style.cssText = 'inset:auto;left:' + vv.offsetLeft + 'px;top:' + vv.offsetTop + 'px;width:' + vv.width + 'px;height:' + vv.height + 'px';
     w.innerHTML = '<i style="background:' + c1 + '"></i><i style="background:' + c2 + '"><b>' + esc(label) + '</b></i>';
     document.body.appendChild(w);
     setTimeout(mid, 340);
@@ -290,6 +303,11 @@
   }
   const cur = () => ALL.find((m) => m.id === st.metier) || ranked()[0].m;
 
+  function lastWhen() {
+    const d = new Date(last.date || 0), now = new Date();
+    const days = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+    return '· ' + (days <= 0 ? 'aujourd’hui' : days === 1 ? 'hier' : 'le ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }));
+  }
   function home() {
     const words = 'Trouve ce qui te fait'.split(' ').map((w, n) => `<span class="w" style="animation-delay:${420 + n * 70}ms">${w}</span>`).join(' ');
     const bubs = [[6, 4, 90, '#FFE6DA', 0], [78, 10, 120, '#E6E1FF', 1.5], [70, 62, 80, '#DDF5E8', 0.7], [-4, 70, 110, '#FFE0EA', 2.2]]
@@ -305,8 +323,9 @@
       <button class="btn shine up" style="animation-delay:1100ms" data-a="start" data-m="short">${ico('go')}Version rapide · 12 questions</button>
       <button class="btn ghost up" style="animation-delay:1180ms" data-a="start" data-m="long">${ico('list')}Version complète · 30 questions</button>
       <p class="small up" style="text-align:center;animation-delay:1250ms">3 à 8 minutes · aucune mauvaise réponse, juste toi · rien ne sort de ton téléphone</p>
+      ${last ? `<button class="btn violet up" style="animation-delay:1200ms" data-a="last">${ico('refresh')}<span>Revoir mon dernier test <small class="when">${lastWhen()}</small></span></button>` : ''}
       <button class="btn pink up" style="animation-delay:1220ms" data-a="passions" data-b="home">${ico('spark')}Partir de mes passions</button>
-      ${st.favs.length ? `<button class="btn ghost favbtn up" style="animation-delay:1260ms" data-a="favs"><span class="hrt">♥</span><span>Mes métiers favoris (<span data-favcount>${st.favs.length}</span>)</span></button>` : ''}
+      ${st.favs.length ? `<button class="btn ghost favbtn up" style="animation-delay:1260ms" data-a="favs" data-b="home"><span class="hrt">♥</span><span>Mes métiers favoris (<span data-favcount>${st.favs.length}</span>)</span></button>` : ''}
       <button class="link up" style="animation-delay:1300ms" data-a="demo">${ico('eye', 18)}Voir un exemple de résultat</button>
       <p class="sub up" style="text-align:center;font-size:12px;animation-delay:1400ms">Données : <a href="https://www.onisep.fr" target="_blank" rel="noopener">ONISEP</a>, sous licence <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>. Aucun compte, aucun suivi.</p>
     </section>`;
@@ -348,7 +367,7 @@
       <div class="col"><h3>Pour essayer, sans pression</h3>${sel.filter((x, k) => sel.findIndex((y) => y.essai === x.essai) === k).slice(0, 8).map((x) => `<div class="try" style="border-color:${FAM[x.f].bg}"><i style="color:${FAM[x.f].color};background:${FAM[x.f].bg}">${ico(x.f, 18)}</i><span><b>${x.nom}</b>${x.essai}</span></div>`).join('')}</div>
       ${done ? `<button class="btn" data-a="toresults2">${ico('go')}Voir mon profil complet</button>` : `<button class="btn" data-a="start" data-m="short">${ico('go')}Affiner avec le questionnaire</button>`}
       ${SUBS.length ? `<button class="btn pink" data-a="passav">${ico('spark')}${nAv() ? 'Affiner encore mes passions en détail' : 'Affiner avec le menu passions avancé'}</button>` : ''}
-      <button class="btn ghost favbtn" data-a="favs"><span class="hrt">♥</span><span>Mes métiers favoris (<span data-favcount>${st.favs.length}</span>)</span></button>
+      <button class="btn ghost favbtn" data-a="favs" data-b="pres"><span class="hrt">♥</span><span>Mes métiers favoris (<span data-favcount>${st.favs.length}</span>)</span></button>
       <button class="btn ghost" data-a="passions" data-b="pres">${ico('spark')}Modifier mes passions</button>
       <p class="small">Ce sont des idées pour t'inspirer, pas des obligations. Prends le temps d'explorer, et regarde sur l'ONISEP si une piste te donne envie d'en savoir plus.</p>
     </section>`;
@@ -387,7 +406,7 @@
       <div class="col"><h3>Des formations à explorer</h3><div class="wrap">${fl.map((k) => `<span class="tag">${FORM[k].court}</span>`).join('')}</div></div>
       ${st.passions.length ? `<div class="col"><h3>Tes passions</h3><div class="wrap">${chosen().map((x) => `<span class="tag" style="border-color:${FAM[x.f].bg};background:${FAM[x.f].bg}">${x.nom}</span>`).join('')}</div><p class="small">Elles ajoutent jusqu'à ${pCap()} points de compatibilité aux métiers liés${nAv() ? ', grâce à tes passions en détail' : ''}.</p></div>` : ''}
       <button class="btn pink" data-a="passions" data-b="result">${ico('spark')}${st.passions.length ? 'Modifier mes passions' : 'Ajouter mes passions pour mieux te connaître'}</button>
-      <button class="btn ghost favbtn" data-a="favs"><span class="hrt">♥</span><span>Mes métiers favoris (<span data-favcount>${st.favs.length}</span>)</span></button>
+      <button class="btn ghost favbtn" data-a="favs" data-b="result"><span class="hrt">♥</span><span>Mes métiers favoris (<span data-favcount>${st.favs.length}</span>)</span></button>
       <button class="btn violet" data-a="ecoles-r">${ico('pin')}Trouver des écoles près de chez moi</button>
       <button class="btn ghost" data-a="restart">${ico('refresh')}Refaire le test quand tu veux</button>
     </section>`;
@@ -468,15 +487,16 @@
         </div>
       </div></section>`;
   }
+  const FBACK = { home: 'Retour au menu principal', result: 'Retour à mes résultats', pres: 'Retour à mes pistes' };
   function favsScreen() {
     const list = st.favs.map((id) => ALL.find((m) => m.id === id)).filter(Boolean);
     return `<section class="screen favs">
-      <div class="row"><button class="icon back" data-a="favback" aria-label="Retour au menu principal">${BACK}</button><h2 style="font-size:28px;line-height:1.1">Mes métiers favoris</h2></div>
+      <div class="row"><button class="icon back" data-a="favback" aria-label="${FBACK[st.fret] || FBACK.home}">${BACK}</button><h2 style="font-size:28px;line-height:1.1">Mes métiers favoris</h2></div>
       ${list.length ? `<p class="muted">Les métiers que tu as mis de côté. Touche une carte pour revoir sa fiche, ou le cœur pour le retirer.</p>
       <div class="col">${list.map((m, n) => mcard(m, n, 'favs', '', 60)).join('')}</div>
       <p class="small">Tes favoris restent sur ce téléphone, même si tu fermes l'appli. Rien n'est envoyé ailleurs.</p>`
       : `<div class="empty"><span class="hrt" aria-hidden="true">♡</span><p><b>Pas encore de favori.</b></p><p class="muted">Quand un métier te plaît, appuie sur le cœur à côté de lui : il viendra se ranger ici.</p></div>`}
-      <button class="btn" data-a="favback">${ico('go')}Retour au menu principal</button>
+      <button class="btn" data-a="favback">${ico('go')}${FBACK[st.fret] || FBACK.home}</button>
     </section>`;
   }
   function nearby() {
@@ -577,6 +597,7 @@
     if (changed && st.screen !== 'quiz' && app.firstElementChild) app.firstElementChild.classList.add('enter');
     placeHearts();
     if (st.screen === 'ecoles') drawMap();
+    if (st.screen === 'result') saveLast();
     if (st.screen === 'result' && changed) { countUp(); setTimeout(confetti, 450); }
   }
 
@@ -602,8 +623,12 @@
   function act(b) {
     const a = b.dataset.a;
     if (a !== 'ans' && a !== 'school' && a !== 'fav') buzz(8);
-    if (a === 'start') { QS = b.dataset.m === 'long' ? window.APPFUTUR.QSL : window.APPFUTUR.QS; go('quiz', { i: 0, answers: [] }); }
-    else if (a === 'demo') { QS = window.APPFUTUR.QS; go('result', { answers: DEMO.slice(), i: QS.length - 1 }); }
+    if (a === 'start') { QS = b.dataset.m === 'long' ? window.APPFUTUR.QSL : window.APPFUTUR.QS; go('quiz', { i: 0, answers: [], demo: false }); }
+    else if (a === 'demo') { QS = window.APPFUTUR.QS; go('result', { answers: DEMO.slice(), i: QS.length - 1, demo: true }); }
+    else if (a === 'last' && last) {
+      QS = last.m === 'long' ? window.APPFUTUR.QSL : window.APPFUTUR.QS;
+      if (last.answers.length === QS.length) go('result', { answers: last.answers.slice(), i: QS.length - 1, passions: (last.passions || []).filter((id) => ALLP.some((x) => x.id === id)), demo: false, lvl: 'all' });
+    }
     else if (a === 'qback') { if (st.i === 0) go('home'); else { st.i--; render(); } }
     else if (a === 'ans') {
       if (busy) return;
@@ -619,8 +644,8 @@
       }, 300);
     }
     else if (a === 'metier') go('fiche', { metier: b.dataset.id, fsel: null, hist: [], open: [], ret: b.dataset.ret || 'result' });
-    else if (a === 'favs') go('favs');
-    else if (a === 'favback') go('home');
+    else if (a === 'favs') go('favs', { fret: b.dataset.b || 'home' });
+    else if (a === 'favback') go(FBACK[st.fret] ? st.fret : 'home');
     else if (a === 'voisin') { st.hist.push(st.metier); go('fiche', { metier: b.dataset.id, fsel: null, open: [] }); }
     else if (a === 'fback') { if (st.hist.length) go('fiche', { metier: st.hist.pop(), fsel: null, open: [] }); else go(st.ret === 'pres' || st.ret === 'favs' ? st.ret : 'result'); }
     else if (a === 'toresults') go(st.ret === 'pres' || st.ret === 'favs' ? st.ret : 'result');
@@ -665,6 +690,7 @@
     if (lum > 0.82 && sat < 0.08) return null; // blanc, crème, gris très clair : pas de vraie couleur
     return v.slice(0, 3);
   }
+  const hexToRgb = (c) => c.replace(/^#(..)(..)(..)$/i, (_, r, g, bb) => 'rgb(' + [r, g, bb].map((h) => parseInt(h, 16)).join(',') + ')');
   function rippleColor(b) {
     const cs = getComputedStyle(b);
     let rgb = rgbOf(cs.backgroundColor);
@@ -672,8 +698,11 @@
       const grad = cs.backgroundImage.match(/rgba?\([^)]+\)/);
       if (grad) rgb = rgbOf(grad[0]);
     }
+    // Carte métier : la couleur de sa famille (celle de la lettre). Cœur : sa propre couleur.
+    if (!rgb && b.style.getPropertyValue('--oc')) rgb = rgbOf(hexToRgb(b.style.getPropertyValue('--oc').trim()));
+    if (!rgb && b.dataset.a === 'fav') rgb = rgbOf(cs.color);
     if (!rgb && parseFloat(cs.borderTopWidth) > 0) rgb = rgbOf(cs.borderTopColor);
-    if (!rgb) rgb = rgbOf(getComputedStyle(document.documentElement).getPropertyValue('--ctx').trim().replace(/^#(..)(..)(..)$/, (_, r, g, bb) => 'rgb(' + [r, g, bb].map((h) => parseInt(h, 16)).join(',') + ')')) || [91, 61, 245];
+    if (!rgb) rgb = rgbOf(hexToRgb(getComputedStyle(document.documentElement).getPropertyValue('--ctx').trim())) || [91, 61, 245];
     // plus clair : on mélange avec du blanc
     const light = rgb.map((x) => Math.round(x + (255 - x) * 0.5));
     return 'rgb(' + light.join(',') + ')';

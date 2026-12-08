@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-html,body{margin:0;background:#FFFBF4;color:#17162B;font-family:Inter,system-ui,sans-serif}
+html,body{margin:0;overflow-x:clip;background:#FFFBF4;color:#17162B;font-family:Inter,system-ui,sans-serif}
 .frame{position:relative;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh}
 main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 h1,h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;margin:0}
@@ -94,7 +94,7 @@ h3{letter-spacing:-.01em}
 .wipe{position:fixed;inset:0;z-index:1000;overflow:hidden}
 .wipe i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:translateY(100%);animation:band .66s cubic-bezier(.7,0,.3,1) both}
 .wipe i:nth-child(2){animation-delay:.08s}
-.wipe b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:34px;color:#17162B;padding:0 24px;text-align:center;animation:lab .58s .08s ease both}
+.wipe b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(24px,8.5vw,34px);line-height:1.1;max-width:100%;overflow-wrap:anywhere;color:#17162B;padding:0 24px;text-align:center;animation:lab .58s .08s ease both}
 @keyframes band{0%{transform:translateY(100%)}42%,58%{transform:translateY(0)}100%{transform:translateY(-100%)}}
 @keyframes lab{0%,25%{opacity:0;transform:translateY(14px)}45%,60%{opacity:1;transform:none}100%{opacity:0}}
 .bar b{animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
@@ -248,3 +248,4 @@ h3{letter-spacing:-.01em}
 .favs .empty{background:#FFE0EA;border-radius:28px;padding:28px 22px;text-align:center;display:flex;flex-direction:column;gap:6px}
 .favs .empty .hrt{font-size:44px;color:#D6336C;line-height:1}
 @media (prefers-reduced-motion:reduce){.favc,.favc.beat,.favi.beat{animation:none!important}}
+.btn .when{font-weight:500;opacity:.85;font-size:14px}
