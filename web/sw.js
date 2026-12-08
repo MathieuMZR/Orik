@@ -1,5 +1,5 @@
 // Orik : fonctionnement hors ligne. Aucune donnée personnelle n'est envoyée ni stockée ici.
-const VERSION = 'orik-v3';
+const VERSION = 'orik-v4';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'content.js', 'passions_avancees.js', 'catalog.js', 'overrides.js',
   'data/etablissements.js', 'data/metiers_onisep.js', 'logo.png', 'favicon.png', 'manifest.webmanifest',
