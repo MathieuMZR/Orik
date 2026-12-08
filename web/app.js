@@ -586,6 +586,32 @@
     });
   }
   let lastKey = '';
+  // Écran en cours gardé le temps de l'onglet : un rafraîchissement rouvre le même écran, au même endroit.
+  const SKEY = 'orik.state';
+  const KEEP = ['screen', 'i', 'answers', 'metier', 'fsel', 'lvl', 'passions', 'pcat', 'porigin', 'ret', 'hist', 'open', 'ville', 'center', 'school', 'back', 'fret', 'demo'];
+  let restored = false;
+  function saveState() {
+    const o = { qm: QS === window.APPFUTUR.QSL ? 'long' : 'short', y: window.scrollY };
+    KEEP.forEach((k) => { o[k] = st[k]; });
+    try { sessionStorage.setItem(SKEY, JSON.stringify(o)); } catch (e) { /* ignoré */ }
+  }
+  addEventListener('pagehide', saveState);
+  function restoreState() {
+    let o = null;
+    try { o = JSON.parse(sessionStorage.getItem(SKEY) || 'null'); } catch (e) { o = null; }
+    if (!o || !o.screen || o.screen === 'home') return 0;
+    QS = o.qm === 'long' ? window.APPFUTUR.QSL : window.APPFUTUR.QS;
+    KEEP.forEach((k) => { if (k in o && k !== 'screen') st[k] = o[k]; });
+    // Garde-fous : si quelque chose ne colle plus (données changées), on repart de l'accueil.
+    const ok = { quiz: st.i < QS.length, result: st.answers.length >= QS.length, fiche: ALL.some((m) => m.id === st.metier), ecoles: ALL.some((m) => m.id === st.metier),
+      pres: st.passions.length > 0, passions: true, passav: true, favs: true };
+    st.passions = st.passions.filter((id) => ALLP.some((x) => x.id === id));
+    if (!ok[o.screen]) return 0;
+    if (o.screen === 'quiz') st.answers = st.answers.slice(0, st.i);
+    st.screen = o.screen;
+    restored = true;
+    return o.y || 0;
+  }
   function render() {
     const views = { home, quiz, result: results, fiche, ecoles, passions: passionsScreen, passav, pres, favs: favsScreen };
     document.documentElement.style.setProperty('--ctx', ctxColor());
@@ -598,7 +624,9 @@
     placeHearts();
     if (st.screen === 'ecoles') drawMap();
     if (st.screen === 'result') saveLast();
-    if (st.screen === 'result' && changed) { countUp(); setTimeout(confetti, 450); }
+    if (st.screen === 'result' && changed) { countUp(); if (!restored) setTimeout(confetti, 450); }
+    restored = false;
+    saveState();
   }
 
   app.addEventListener('toggle', (e) => {
@@ -725,5 +753,18 @@
     const b = e.target.closest && e.target.closest(PRESS);
     if (b) b.classList.remove('down');
   }, true));
+  const y0 = restoreState();
+  // Une entrée « piège » dans l'historique : le retour du téléphone revient sur la base, on le rattrape.
+  if (!history.state || history.state.orik !== 'top') { history.replaceState({ orik: 'base' }, ''); history.pushState({ orik: 'top' }, ''); }
   render();
+  if (y0) requestAnimationFrame(() => window.scrollTo(0, y0));
+  // Bouton retour du téléphone / du navigateur : même effet que la flèche retour de l'écran.
+  window.addEventListener('popstate', (e) => {
+    if (!e.state || e.state.orik !== 'base') return;
+    if (st.screen === 'home') { history.back(); return; } // depuis l'accueil, le retour quitte l'appli
+    history.pushState({ orik: 'top' }, '');
+    if (busy) return;
+    const back = app.querySelector('.icon.back');
+    if (back) act(back); else go('home');
+  });
 })();
