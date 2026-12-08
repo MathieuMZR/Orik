@@ -5,6 +5,10 @@
   const app = document.getElementById('app');
   const DEMO = [4, 3, 1, 4, 2, 0, 3, 4, 3, 1, 1, 2];
   const st = { screen: 'home', i: 0, answers: [], name: 'Méline', metier: null, fsel: null, lvl: 'all', favs: [], passions: [], pcat: 'sport', porigin: 'home', ret: 'result', hist: [], open: [], ville: '', center: null, school: 0 };
+  // Favoris gardés sur le téléphone (stockage local du navigateur), sans compte.
+  const FKEY = 'orik.favs';
+  try { const f = JSON.parse(localStorage.getItem(FKEY) || '[]'); if (Array.isArray(f)) st.favs = f.filter((x) => typeof x === 'string'); } catch (e) { /* pas de stockage : favoris le temps de la session */ }
+  const saveFavs = () => { try { localStorage.setItem(FKEY, JSON.stringify(st.favs)); } catch (e) { /* ignoré */ } };
   let etabs = [];
   let dataInfo = { sample: true, source: '' };
   let map = null;
@@ -197,6 +201,7 @@
     if (screen === 'ecoles') return ['#1E9E5A', '#DDF5E8', 'Près de chez toi'];
     if (screen === 'passions') return ['#E5487A', '#FFE0EA', 'Tes passions'];
     if (screen === 'passav') return ['#E5487A', '#FFE0EA', 'En détail'];
+    if (screen === 'favs') return ['#E5487A', '#FFE0EA', 'Mes favoris'];
     if (screen === 'pres') { const F = FAM[topFam(chosen())]; return [F.color, F.bg, 'Tes pistes']; }
     return ['#17162B', '#FFFBF4', 'Orik'];
   }
@@ -224,6 +229,46 @@
       setTimeout(() => el.remove(), 4200);
     }
   }
+  // Petits cœurs qui montent, même animation que les bulles des passions.
+  function hearts() {
+    if (reduced) return;
+    const box = document.getElementById('waves');
+    if (!box) return;
+    const cols = ['#E5487A', '#D6336C', '#FF7A9C', '#F06595', '#C2255C'];
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement('i');
+      const size = 18 + Math.round(Math.random() * 46);
+      el.className = 'bubble heartb';
+      el.textContent = '♥';
+      el.style.cssText = 'left:' + Math.round(Math.random() * 92) + '%;font-size:' + size + 'px;color:' + cols[i % cols.length] +
+        ';--o:' + (0.35 + Math.random() * 0.45).toFixed(2) + ';--dx:' + Math.round(Math.random() * 80 - 40) + 'px;animation-duration:' +
+        (1.8 + Math.random() * 1.6).toFixed(2) + 's;animation-delay:' + Math.round(Math.random() * 450) + 'ms';
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+  }
+  // Cœur réutilisable : sur la fiche, sur les cartes métier et dans « Mes favoris ».
+  const heartBtn = (id, cls, delay) => {
+    const on = st.favs.includes(id);
+    return `<button class="${cls}" data-a="fav" data-id="${esc(id)}" aria-pressed="${on}" aria-label="${on ? 'Retirer de mes favoris' : 'Ajouter à mes favoris'}"${delay != null ? ` style="animation-delay:${delay}ms"` : ''}>${on ? '♥' : '♡'}</button>`;
+  };
+  // Mise à jour sur place (sans redessiner l'écran, pour ne pas rejouer les animations des cartes).
+  function toggleFav(id) {
+    const on = !st.favs.includes(id);
+    st.favs = on ? st.favs.concat(id) : st.favs.filter((x) => x !== id);
+    saveFavs();
+    document.querySelectorAll('[data-a="fav"]').forEach((el) => {
+      if (el.dataset.id !== id) return;
+      el.setAttribute('aria-pressed', String(on));
+      el.setAttribute('aria-label', on ? 'Retirer de mes favoris' : 'Ajouter à mes favoris');
+      el.textContent = on ? '♥' : '♡';
+      el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat');
+    });
+    document.querySelectorAll('[data-favcount]').forEach((el) => { el.textContent = st.favs.length; });
+    if (on) { hearts(); buzz([10, 30, 10]); } else buzz(8);
+  }
+  // Carte métier des listes : la carte ouvre la fiche, le cœur (à gauche du badge) est un bouton à part.
+  const mcard = (m, n, ret, badge, delayStep) => `<div class="cardw"><button class="card${n === 0 && badge ? ' best' : ''} hasfav" style="--oc:${FAM[m.f].color};animation-delay:${n * delayStep}ms" data-a="metier" data-ret="${ret}" data-id="${esc(m.id)}"><span class="ini" style="background:${FAM[m.f].bg}">${esc(m.nom[0])}</span><span class="t"><b>${esc(m.nom)}</b><span>${FAM[m.f].nom} · ${esc(m.niveau)}</span></span>${badge || `<span class="go" style="color:${FAM[m.f].color}">›</span>`}</button>${heartBtn(m.id, 'favc', n * delayStep)}</div>`;
   function countUp() {
     document.querySelectorAll('[data-count]').forEach((el) => {
       const n = Number(el.dataset.count); const t0 = performance.now();
@@ -259,8 +304,9 @@
       <p class="muted up" style="font-size:16px;animation-delay:900ms">Réponds tranquillement à quelques questions sur ce que tu aimes. Ensuite, on te montre ton profil, des métiers qui pourraient te plaire, les formations pour y arriver, leur coût et les écoles près de chez toi.</p>
       <button class="btn shine up" style="animation-delay:1100ms" data-a="start" data-m="short">${ico('go')}Version rapide · 12 questions</button>
       <button class="btn ghost up" style="animation-delay:1180ms" data-a="start" data-m="long">${ico('list')}Version complète · 30 questions</button>
-      <p class="small up" style="text-align:center;animation-delay:1250ms">3 à 8 minutes · aucune mauvaise réponse, juste toi · rien n'est enregistré</p>
+      <p class="small up" style="text-align:center;animation-delay:1250ms">3 à 8 minutes · aucune mauvaise réponse, juste toi · rien ne sort de ton téléphone</p>
       <button class="btn pink up" style="animation-delay:1220ms" data-a="passions" data-b="home">${ico('spark')}Partir de mes passions</button>
+      ${st.favs.length ? `<button class="btn ghost favbtn up" style="animation-delay:1260ms" data-a="favs"><span class="hrt">♥</span><span>Mes métiers favoris (<span data-favcount>${st.favs.length}</span>)</span></button>` : ''}
       <button class="link up" style="animation-delay:1300ms" data-a="demo">${ico('eye', 18)}Voir un exemple de résultat</button>
       <p class="sub up" style="text-align:center;font-size:12px;animation-delay:1400ms">Données : <a href="https://www.onisep.fr" target="_blank" rel="noopener">ONISEP</a>, sous licence <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>. Aucun compte, aucun suivi.</p>
     </section>`;
@@ -298,10 +344,11 @@
       <div class="row"><button class="icon back" data-a="passions" data-b="pres" aria-label="Modifier mes passions">${BACK}</button></div>
       <div class="top" style="background:${F.bg}">${bubs}<p class="muted">Tes passions</p><h2>Ce que tes passions disent de toi</h2>
         <div class="wrap">${sel.map((x) => `<span class="tag" style="background:#fff;border-color:#fff">${x.nom}</span>`).join('')}</div></div>
-      <div class="col"><h3>Des métiers où tes passions ont toute leur place</h3>${list.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="--oc:${FAM[x.m.f].color};animation-delay:${n * 60}ms" data-a="metier" data-ret="pres" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}">${x.n} passion${x.n > 1 ? 's' : ''}</span></button>`).join('')}</div>
+      <div class="col"><h3>Des métiers où tes passions ont toute leur place</h3>${list.map((x, n) => mcard(x.m, n, 'pres', `<span class="match" style="background:${FAM[x.m.f].bg}">${x.n} passion${x.n > 1 ? 's' : ''}</span>`, 60)).join('')}</div>
       <div class="col"><h3>Pour essayer, sans pression</h3>${sel.filter((x, k) => sel.findIndex((y) => y.essai === x.essai) === k).slice(0, 8).map((x) => `<div class="try" style="border-color:${FAM[x.f].bg}"><i style="color:${FAM[x.f].color};background:${FAM[x.f].bg}">${ico(x.f, 18)}</i><span><b>${x.nom}</b>${x.essai}</span></div>`).join('')}</div>
       ${done ? `<button class="btn" data-a="toresults2">${ico('go')}Voir mon profil complet</button>` : `<button class="btn" data-a="start" data-m="short">${ico('go')}Affiner avec le questionnaire</button>`}
       ${SUBS.length ? `<button class="btn pink" data-a="passav">${ico('spark')}${nAv() ? 'Affiner encore mes passions en détail' : 'Affiner avec le menu passions avancé'}</button>` : ''}
+      <button class="btn ghost favbtn" data-a="favs"><span class="hrt">♥</span><span>Mes métiers favoris (<span data-favcount>${st.favs.length}</span>)</span></button>
       <button class="btn ghost" data-a="passions" data-b="pres">${ico('spark')}Modifier mes passions</button>
       <p class="small">Ce sont des idées pour t'inspirer, pas des obligations. Prends le temps d'explorer, et regarde sur l'ONISEP si une piste te donne envie d'en savoir plus.</p>
     </section>`;
@@ -336,10 +383,11 @@
       <div class="top" style="background:${top.bg}">${bubbles}<b style="font-size:14px">${st.name.trim() ? 'Bravo ' + esc(st.name.trim()) + ', merci d’avoir joué le jeu !' : 'Bravo, merci d’avoir joué le jeu !'}</b>
         <p class="muted">Voici ton profil</p><h2>${top.titre} &amp; ${second.nom.toLowerCase()}</h2><p style="line-height:1.5">${top.desc}</p><p class="small" style="margin-top:6px">Ce n'est pas une étiquette, c'est un point de départ. Tu as le droit de changer d'avis en chemin.</p></div>
       <div class="col" style="gap:12px"><h3>Tes centres d'intérêt</h3>${sorted.map((k) => `<div class="bar"><span class="lab"><i style="color:${FAM[k].color}">${ico(k, 16)}</i>${FAM[k].nom}</span><div><b style="width:${p[k]}%;background:${FAM[k].color};animation-delay:${ORDER.indexOf(k) * 90}ms"></b></div><span data-count="${p[k]}">${p[k]}%</span></div>`).join('')}</div>
-      <div class="col"><h3>Des métiers qui pourraient te plaire</h3><div class="wrap">${LVLS.map((l) => `<button class="chip" data-a="lvl" data-k="${l[0]}" aria-pressed="${st.lvl === l[0]}">${l[1]}</button>`).join('')}</div>${r.map((x, n) => `<button class="card${n === 0 ? ' best' : ''}" style="animation-delay:${n * 70}ms" data-a="metier" data-id="${x.m.id}"><span class="ini" style="background:${FAM[x.m.f].bg}">${x.m.nom[0]}</span><span class="t"><b>${x.m.nom}</b><span>${FAM[x.m.f].nom} · ${x.m.niveau}</span></span><span class="match" style="background:${FAM[x.m.f].bg}" data-count="${x.match}">${x.match}%</span></button>`).join('')}</div>
+      <div class="col"><h3>Des métiers qui pourraient te plaire</h3><div class="wrap">${LVLS.map((l) => `<button class="chip" data-a="lvl" data-k="${l[0]}" aria-pressed="${st.lvl === l[0]}">${l[1]}</button>`).join('')}</div>${r.map((x, n) => mcard(x.m, n, 'result', `<span class="match" style="background:${FAM[x.m.f].bg}" data-count="${x.match}">${x.match}%</span>`, 70)).join('')}</div>
       <div class="col"><h3>Des formations à explorer</h3><div class="wrap">${fl.map((k) => `<span class="tag">${FORM[k].court}</span>`).join('')}</div></div>
       ${st.passions.length ? `<div class="col"><h3>Tes passions</h3><div class="wrap">${chosen().map((x) => `<span class="tag" style="border-color:${FAM[x.f].bg};background:${FAM[x.f].bg}">${x.nom}</span>`).join('')}</div><p class="small">Elles ajoutent jusqu'à ${pCap()} points de compatibilité aux métiers liés${nAv() ? ', grâce à tes passions en détail' : ''}.</p></div>` : ''}
       <button class="btn pink" data-a="passions" data-b="result">${ico('spark')}${st.passions.length ? 'Modifier mes passions' : 'Ajouter mes passions pour mieux te connaître'}</button>
+      <button class="btn ghost favbtn" data-a="favs"><span class="hrt">♥</span><span>Mes métiers favoris (<span data-favcount>${st.favs.length}</span>)</span></button>
       <button class="btn violet" data-a="ecoles-r">${ico('pin')}Trouver des écoles près de chez moi</button>
       <button class="btn ghost" data-a="restart">${ico('refresh')}Refaire le test quand tu veux</button>
     </section>`;
@@ -384,7 +432,6 @@
       const pu = merge(m.fk, 'pub');
       c = { title: m.fk.length + ' voies possibles', duree: 'Touche une formation pour voir son coût précis.', pub: pu ? range(pu) : 'Non concerné', priv: range(merge(m.fk, 'priv')), note: 'L’alternance peut ramener le coût à zéro.' };
     }
-    const fav = st.favs.includes(m.id);
     const vs = voisins(m);
     const sal = salShort(m.salaire);
     const est = /estimation/i.test(m.salaire || '');
@@ -406,8 +453,8 @@
       ${m.onisep ? '<p class="sub">Source : ONISEP (licence ODbL). Formations déduites du niveau et du secteur du métier.</p>' : ''}`;
     return `<section>
       <div class="head" style="background:${f.bg}">
-        <div class="row" style="justify-content:space-between"><button class="icon back" data-a="fback" aria-label="${st.hist.length ? 'Revenir au métier d’avant' : 'Retour aux résultats'}">${BACK}</button>
-        <button class="icon" data-a="fav" aria-pressed="${fav}" aria-label="${fav ? 'Retirer de mes pistes' : 'Ajouter à mes pistes'}" style="color:#D6336C">${fav ? '♥' : '♡'}</button></div>
+        <div class="row" style="justify-content:space-between"><button class="icon back" data-a="fback" aria-label="${st.hist.length ? 'Revenir au métier d’avant' : st.ret === 'favs' ? 'Retour à mes favoris' : 'Retour aux résultats'}">${BACK}</button>
+        ${heartBtn(m.id, 'icon favi')}</div>
         <span class="pill" style="color:${f.color}">${ico(m.f, 16)}<span style="color:#17162B">${f.nom}</span></span><h2>${m.nom}</h2><p class="lead">${esc(teaser(m.resume))}</p>
         <div class="facts n${stats.length}">${stats.map(([k, v]) => `<div><b>${esc(v)}</b><small>${k}</small></div>`).join('')}</div>
         ${est ? '<p class="sub">* estimé d’après le niveau d’études</p>' : ''}</div>
@@ -420,6 +467,17 @@
           ${acc('plus', 'Pour aller plus loin', plusBody)}
         </div>
       </div></section>`;
+  }
+  function favsScreen() {
+    const list = st.favs.map((id) => ALL.find((m) => m.id === id)).filter(Boolean);
+    return `<section class="screen favs">
+      <div class="row"><button class="icon back" data-a="favback" aria-label="Retour au menu principal">${BACK}</button><h2 style="font-size:28px;line-height:1.1">Mes métiers favoris</h2></div>
+      ${list.length ? `<p class="muted">Les métiers que tu as mis de côté. Touche une carte pour revoir sa fiche, ou le cœur pour le retirer.</p>
+      <div class="col">${list.map((m, n) => mcard(m, n, 'favs', '', 60)).join('')}</div>
+      <p class="small">Tes favoris restent sur ce téléphone, même si tu fermes l'appli. Rien n'est envoyé ailleurs.</p>`
+      : `<div class="empty"><span class="hrt" aria-hidden="true">♡</span><p><b>Pas encore de favori.</b></p><p class="muted">Quand un métier te plaît, appuie sur le cœur à côté de lui : il viendra se ranger ici.</p></div>`}
+      <button class="btn" data-a="favback">${ico('go')}Retour au menu principal</button>
+    </section>`;
   }
   function nearby() {
     const m = cur();
@@ -496,12 +554,20 @@
       if (st.screen === 'fiche' || st.screen === 'ecoles') return FAM[cur().f].color;
       if (st.screen === 'passions' || st.screen === 'passav') return '#E5487A';
       if (st.screen === 'pres') return FAM[topFam(chosen())].color;
+      if (st.screen === 'favs') return '#E5487A';
     } catch (e) { /* couleur par défaut */ }
     return '#5B3DF5';
   }
+  // Le cœur se place juste à gauche du badge (% ou passions), quelle que soit sa largeur.
+  function placeHearts() {
+    document.querySelectorAll('.cardw').forEach((w) => {
+      const badge = w.querySelector('.card > :last-child'), h = w.querySelector('.favc');
+      if (badge && h) h.style.right = (w.getBoundingClientRect().right - badge.getBoundingClientRect().left + 2) + 'px';
+    });
+  }
   let lastKey = '';
   function render() {
-    const views = { home, quiz, result: results, fiche, ecoles, passions: passionsScreen, passav, pres };
+    const views = { home, quiz, result: results, fiche, ecoles, passions: passionsScreen, passav, pres, favs: favsScreen };
     document.documentElement.style.setProperty('--ctx', ctxColor());
     const key = st.screen + (st.screen === 'quiz' ? ':' + st.i : '');
     const changed = key !== lastKey;
@@ -509,6 +575,7 @@
     app.innerHTML = views[st.screen]();
     afterWipe = false;
     if (changed && st.screen !== 'quiz' && app.firstElementChild) app.firstElementChild.classList.add('enter');
+    placeHearts();
     if (st.screen === 'ecoles') drawMap();
     if (st.screen === 'result' && changed) { countUp(); setTimeout(confetti, 450); }
   }
@@ -527,14 +594,14 @@
   app.addEventListener('click', (e) => {
     const b = e.target.closest('[data-a]');
     if (!b || acting) return;
-    if (reduced || b.dataset.a === 'ans') { act(b); return; }
+    if (reduced || b.dataset.a === 'ans' || b.dataset.a === 'fav') { act(b); return; }
     acting = true;
     // petit délai : l'onde et le rebond du bouton ont le temps de se jouer avant le changement d'écran
     setTimeout(() => { acting = false; act(b); }, 150);
   });
   function act(b) {
     const a = b.dataset.a;
-    if (a !== 'ans' && a !== 'school') buzz(8);
+    if (a !== 'ans' && a !== 'school' && a !== 'fav') buzz(8);
     if (a === 'start') { QS = b.dataset.m === 'long' ? window.APPFUTUR.QSL : window.APPFUTUR.QS; go('quiz', { i: 0, answers: [] }); }
     else if (a === 'demo') { QS = window.APPFUTUR.QS; go('result', { answers: DEMO.slice(), i: QS.length - 1 }); }
     else if (a === 'qback') { if (st.i === 0) go('home'); else { st.i--; render(); } }
@@ -552,9 +619,11 @@
       }, 300);
     }
     else if (a === 'metier') go('fiche', { metier: b.dataset.id, fsel: null, hist: [], open: [], ret: b.dataset.ret || 'result' });
+    else if (a === 'favs') go('favs');
+    else if (a === 'favback') go('home');
     else if (a === 'voisin') { st.hist.push(st.metier); go('fiche', { metier: b.dataset.id, fsel: null, open: [] }); }
-    else if (a === 'fback') { if (st.hist.length) go('fiche', { metier: st.hist.pop(), fsel: null, open: [] }); else go(st.ret === 'pres' ? 'pres' : 'result'); }
-    else if (a === 'toresults') go(st.ret === 'pres' ? 'pres' : 'result');
+    else if (a === 'fback') { if (st.hist.length) go('fiche', { metier: st.hist.pop(), fsel: null, open: [] }); else go(st.ret === 'pres' || st.ret === 'favs' ? st.ret : 'result'); }
+    else if (a === 'toresults') go(st.ret === 'pres' || st.ret === 'favs' ? st.ret : 'result');
     else if (a === 'lvl') { st.lvl = b.dataset.k; render(); }
     else if (a === 'toresults2') go('result');
     else if (a === 'passions') go('passions', { porigin: b.dataset.b === 'pres' ? st.porigin : (b.dataset.b || 'home') });
@@ -570,7 +639,7 @@
     }
     else if (a === 'restart') go('home', { i: 0, answers: [] });
     else if (a === 'fsel') { st.fsel = b.dataset.k || null; st.school = 0; render(); }
-    else if (a === 'fav') { const m = cur(); st.favs = st.favs.includes(m.id) ? st.favs.filter((x) => x !== m.id) : st.favs.concat(m.id); render(); }
+    else if (a === 'fav') toggleFav(b.dataset.id);
     else if (a === 'ecoles-r') go('ecoles', { metier: ranked()[0].m.id, fsel: null, school: 0, back: 'result' });
     else if (a === 'ecoles-f') go('ecoles', { school: 0, back: 'fiche' });
     else if (a === 'ebback') go(st.back === 'fiche' ? 'fiche' : 'result');
